@@ -1,0 +1,12 @@
+# Protection : les données des écoles (noms, photos, horaires) ne doivent jamais partir sur GitHub.
+*.json
+*.pdf
+*.png
+*.jpg
+*.jpeg
+*.zip
+Organigrammes/
+
+# Seules exceptions : les captures du README (école et noms inventés).
+!captures/
+!captures/*.png
