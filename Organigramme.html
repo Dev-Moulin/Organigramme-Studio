@@ -1,0 +1,2330 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Organigramme</title>
+<style>
+:root{--bg:#09090b;--card:#0f0f12;--muted:#27272a;--border:#27272a;--fg:#fafafa;--mfg:#a1a1aa;--ring:#71717a;--accent:#1f1f23;--primary:#fafafa;--pfg:#18181b}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Inter,Arial,sans-serif;background:var(--bg);color:var(--fg);display:flex;height:100vh;overflow:hidden;font-size:14px;-webkit-font-smoothing:antialiased;color-scheme:dark}
+#panel{width:380px;flex:none;overflow-y:auto;background:var(--bg);border-right:1px solid var(--border);padding:20px 18px 48px;scrollbar-width:thin;scrollbar-color:#3f3f46 transparent}
+#preview{flex:1;overflow:auto;padding:16px 24px;background-color:var(--pv);background-image:radial-gradient(var(--dot) 1px,transparent 1px);background-size:18px 18px}
+h1{font-size:16px;font-weight:600;letter-spacing:-.01em}
+.safe{font-size:12px;color:var(--mfg);border:1px solid var(--border);background:var(--card);padding:10px 12px;border-radius:8px;margin:12px 0;line-height:1.45}
+.safe::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#22c55e;margin-right:7px;vertical-align:1px}
+details{border-bottom:1px solid var(--border)}
+summary{list-style:none;display:flex;justify-content:space-between;align-items:center;font-weight:500;font-size:14px;cursor:pointer;padding:14px 2px;border-radius:6px}
+summary:hover{text-decoration:underline;text-underline-offset:4px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";width:7px;height:7px;border-right:1.5px solid var(--mfg);border-bottom:1.5px solid var(--mfg);transform:rotate(45deg);transition:transform .2s;margin:0 4px 4px 0}
+details[open]>summary::after{transform:rotate(-135deg);margin-bottom:-2px}
+details[open]{padding-bottom:16px}
+.ctl{display:block;font-size:13.5px;font-weight:500;color:var(--fg);margin-top:14px}
+.ctl .lab{display:flex;justify-content:space-between;gap:8px;margin-bottom:8px}
+.val{color:var(--mfg);font-variant-numeric:tabular-nums;font-weight:400}
+.check{display:flex;justify-content:space-between;gap:10px;align-items:center;cursor:pointer}
+.check input{order:2}
+input[type=text],select,textarea{width:100%;font:inherit;font-size:13px;height:36px;padding:0 12px;border:1px solid var(--border);border-radius:6px;background:transparent;color:var(--fg);outline:none;transition:border-color .15s,box-shadow .15s}
+textarea{height:auto;padding:8px 12px;resize:vertical}
+::placeholder{color:#71717a}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,.btn:focus-within{outline:none;box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ring)}
+select{appearance:none;padding-right:32px;background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a1a1aa' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 10px center/14px;cursor:pointer}
+select option{background:var(--card);color:var(--fg)}
+input[type=range]{appearance:none;-webkit-appearance:none;width:100%;height:16px;background:transparent;cursor:pointer;--p:50%}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:999px;background:linear-gradient(var(--primary),var(--primary)) 0/var(--p) 100% no-repeat,var(--muted)}
+input[type=range]::-moz-range-track{height:6px;border-radius:999px;background:var(--muted)}
+input[type=range]::-moz-range-progress{height:6px;border-radius:999px;background:var(--primary)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:var(--bg);border:2px solid var(--primary);margin-top:-5px;box-shadow:0 1px 3px rgba(0,0,0,.5);transition:box-shadow .15s}
+input[type=range]:hover::-webkit-slider-thumb{box-shadow:0 0 0 4px rgba(250,250,250,.12)}
+input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;background:var(--bg);border:2px solid var(--primary)}
+input[type=checkbox]{appearance:none;-webkit-appearance:none;width:36px;height:20px;border-radius:999px;background:var(--sw);position:relative;cursor:pointer;flex:none;transition:background .15s}
+input[type=checkbox]::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fafafa;transition:transform .15s}
+input[type=checkbox]:checked{background:var(--primary)}
+input[type=checkbox]:checked::after{transform:translateX(16px);background:var(--pfg)}
+input[type=color]{appearance:none;-webkit-appearance:none;width:36px;height:36px;border:1px solid var(--border);border-radius:6px;padding:4px;background:transparent;cursor:pointer;flex:none}
+input[type=color]::-webkit-color-swatch-wrapper{padding:0}
+input[type=color]::-webkit-color-swatch{border:none;border-radius:4px}
+input[type=color]::-moz-color-swatch{border:none;border-radius:4px}
+button,.btn{font:inherit;font-size:13px;font-weight:500;height:36px;padding:0 14px;border:1px solid var(--border);border-radius:6px;background:transparent;color:var(--fg);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;transition:background .15s,color .15s}
+button:hover,.btn:hover{background:var(--accent)}
+button:disabled{opacity:.45;pointer-events:none}
+.primary{background:var(--primary);color:var(--pfg);border-color:var(--primary);width:100%;height:40px;font-size:14px}
+.primary:hover{opacity:.88}
+.row{display:flex;gap:8px;align-items:center;margin-top:8px}
+.row>*{min-width:0}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.small{height:32px;font-size:12px;padding:0 10px;flex:none}
+.icon{width:32px;padding:0;color:var(--mfg)}
+.icon:hover{color:var(--fg)}
+.danger:hover{color:#f87171}
+.hint{font-size:12.5px;color:var(--mfg);margin-top:8px;line-height:1.45;font-weight:400}
+.pole-edit{border:1px solid var(--border);border-top:3px solid;border-radius:8px;background:var(--card);padding:12px;margin-top:12px}
+.pole-edit h4{font-size:11px;font-weight:500;margin-top:16px;color:var(--mfg);text-transform:uppercase;letter-spacing:.06em}
+.person-edit{border-top:1px solid var(--border);margin-top:10px;padding-top:2px}
+.uirow{display:flex;gap:8px;align-items:center;margin-top:12px;font-size:12px;color:var(--mfg)}
+.uirow input[type=range]{flex:1}
+.uirow select{width:auto;height:30px;font-size:12px}
+.sep{height:1px;background:var(--border);margin:16px 0 4px}
+#warn{font-size:12px;color:#fbbf24;min-height:18px;margin-bottom:4px}
+#saveStatus{min-height:17px}
+#saveStatus.err{color:#f87171}
+#save.saved{color:#22c55e;border-color:rgba(34,197,94,.55)}
+#save.pending{color:#fbbf24;border-color:rgba(251,191,36,.55)}
+#save.error{color:#f87171;border-color:rgba(248,113,113,.6)}
+#toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,12px);opacity:0;pointer-events:none;z-index:60;background:#15803d;color:#fff;padding:12px 18px;border-radius:10px;font-size:14px;font-weight:500;box-shadow:0 10px 30px rgba(0,0,0,.35);transition:opacity .2s,transform .2s;max-width:min(560px,90vw);text-align:center}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+#toast.err{background:#b91c1c}
+#preview{position:relative}
+#home{position:absolute;inset:0;z-index:20;display:flex;align-items:flex-start;justify-content:center;padding:48px 24px;background:var(--pv);overflow:auto}
+#home[hidden]{display:none}
+.home-card{width:min(540px,100%);background:var(--card);border:1px solid var(--border);border-radius:12px;padding:24px 24px 20px;box-shadow:0 10px 40px rgba(0,0,0,.25)}
+.home-card h2{font-size:18px;font-weight:600;margin-bottom:4px}
+.home-card h3{font-size:11px;font-weight:500;color:var(--mfg);text-transform:uppercase;letter-spacing:.06em;margin:24px 0 10px}
+.home-card .primary{height:44px;font-size:15px}
+.home-card .lead{font-size:14px;margin:16px 0 12px;line-height:1.5}
+.home-card a{color:var(--mfg)}
+.school-list{display:flex;flex-direction:column;gap:6px;max-height:320px;overflow:auto}
+.school-btn{justify-content:flex-start;width:100%;height:40px;font-size:14px}
+.notice{border:1px solid rgba(245,158,11,.45);background:rgba(245,158,11,.08);border-radius:8px;padding:10px 12px;font-size:13px;margin-top:16px;line-height:1.45}
+.hint.warn{color:#fbbf24}
+
+/* ---- Panneau : haut fixe, onglets, blocs ---- */
+#panel{padding-top:0}
+.top{position:sticky;top:0;z-index:6;background:var(--bg);padding:18px 0 0;margin:0 -2px;padding-left:2px;padding-right:2px}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.actions button{height:42px;font-size:14px;font-weight:600;width:100%}
+#save{border-width:1.5px}
+.more{position:relative;border:none;padding:0!important}
+.more>summary{padding:0 10px;height:32px;font-size:12px;border:1px solid var(--border);border-radius:6px;font-weight:500}
+.more>summary::after{display:none}
+.more>summary:hover{text-decoration:none;background:var(--accent)}
+.more .menu{position:absolute;left:0;top:38px;z-index:10;min-width:210px;display:flex;flex-direction:column;gap:2px;padding:6px;background:var(--card);border:1px solid var(--border);border-radius:8px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.more .menu button{justify-content:flex-start;border:none;width:100%;height:34px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;margin-top:12px;background:var(--muted);border-radius:9px}
+.tabs button{border:none;height:34px;font-size:13.5px;font-weight:600;color:var(--mfg)}
+.tabs button[aria-selected=true]{background:var(--bg);color:var(--fg);box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.top::after{content:"";display:block;height:12px;border-bottom:1px solid var(--border)}
+section[role=tabpanel]{padding-top:6px}
+.block{border:1px solid var(--border);border-radius:10px;background:var(--card);padding:12px 14px;margin-top:12px}
+.block:empty{display:none}
+.block .hint:first-child{margin-top:0}
+.current{font-size:12px;color:var(--mfg)}
+.current strong{display:block;font-size:15px;color:var(--fg);font-weight:600;margin-top:2px}
+.sect{font-size:15px;font-weight:600;margin-top:22px}
+.foot{margin-top:32px;padding-top:6px;border-top:1px solid var(--border)}
+#settings>details>summary,#settings .adv>summary{font-size:14.5px;font-weight:600}
+#settings .adv{margin-top:18px;border:1px dashed var(--border);border-radius:10px;padding:0 12px}
+#settings .adv>summary{color:var(--mfg)}
+#settings .adv details:last-child{border-bottom:none}
+
+/* ---- Pôles repliables ---- */
+details.pole-edit{padding:0;border-bottom:1px solid var(--border)}
+details.pole-edit[open]{padding-bottom:12px}
+.pole-edit>summary{padding:10px 12px;gap:10px;justify-content:flex-start}
+.pole-edit>summary:hover{text-decoration:none;background:var(--accent)}
+.pole-edit>summary::after{margin-left:auto}
+.pole-edit .dot{width:14px;height:14px;border-radius:4px;flex:none;background:var(--c)}
+.pole-edit .pname{font-weight:600;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pole-edit .pcount{font-size:12px;color:var(--mfg);font-weight:400;white-space:nowrap}
+.pole-edit .inner{padding:0 12px}
+.pole-edit .badge{font-size:10.5px;font-weight:600;padding:2px 6px;border-radius:999px;background:var(--muted);color:var(--fg);white-space:nowrap}
+.pole-edit h4{display:flex;justify-content:space-between;align-items:baseline}
+.pole-edit h4 small{font-size:11px;text-transform:none;letter-spacing:0;font-weight:400}
+.opts{margin-top:14px;border-top:1px solid var(--border)}
+.opts .ctl{margin-top:10px;font-size:12.5px;color:var(--mfg)}
+
+/* ---- Personne sur deux lignes ---- */
+.grp{margin-top:12px;padding:9px 8px;border:1px solid color-mix(in srgb,var(--c) 45%,var(--border));border-radius:12px;background:color-mix(in srgb,var(--c) 9%,var(--bg))}
+.grp.polesched{background:color-mix(in srgb,var(--c) 5%,var(--bg))}
+.grp.polesched>.sched{margin-top:8px}
+.grp.polesched>.row{margin-top:8px}
+.row.wrap{flex-wrap:wrap}
+.grp.agents{border-style:solid;background:color-mix(in srgb,var(--c) 3%,var(--bg))}
+.grp>h4{margin:0 0 2px;color:var(--fg)}
+.grp .gt{display:flex;align-items:center;gap:6px}
+.grp .gi{font-size:13px;text-transform:none}
+.grp .gn{min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--c);color:#fff;font-size:11px;font-weight:700;letter-spacing:0;display:inline-flex;align-items:center;justify-content:center}
+.grp>.hint{margin:6px 0 0}
+.grp>.row.add{margin-top:10px}
+.person-edit{margin-top:8px;padding:7px;border:1px solid var(--border);border-radius:9px;background:var(--bg);box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.grp.leads .person-edit{border-left:4px solid var(--c)}
+.person-edit button.clk.has{background:var(--c);border-color:var(--c);color:#fff}
+.person-edit button.clk.has.on{outline:2px solid var(--ring);outline-offset:1px}
+.schedsum{display:flex;align-items:flex-start;justify-content:flex-start;gap:6px;width:100%;max-width:100%;box-sizing:border-box;white-space:normal;margin-top:7px;padding:5px 8px;border:1px solid color-mix(in srgb,var(--c) 55%,var(--border));border-radius:7px;background:color-mix(in srgb,var(--c) 16%,var(--bg));color:var(--fg);font:inherit;font-size:12px;font-weight:500;text-align:left;cursor:pointer;line-height:1.35;height:auto}
+.schedsum:hover{background:color-mix(in srgb,var(--c) 26%,var(--bg))}
+.schedsum .si{flex:none}
+.schedsum.same{border-style:dashed;background:color-mix(in srgb,var(--c) 7%,var(--bg))}
+.schedsum.off{border-style:dashed;background:repeating-linear-gradient(135deg,var(--bg) 0 6px,color-mix(in srgb,var(--fg) 7%,var(--bg)) 6px 12px)}
+.periods{padding:10px 12px}
+.periods .ptitle{font-size:12px;font-weight:600;color:var(--mfg);margin-bottom:2px}
+.periods select{flex:1;min-width:0}
+.periods .hint{margin:8px 0 0}
+.periods.on{border-color:#d97706;background:color-mix(in srgb,#f59e0b 14%,var(--card))}
+.periods.on .ptitle{color:#d97706}
+.sched .srow.pmode{grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);font-weight:600;margin-top:0}
+.sched select{height:30px;font:inherit;font-size:12.5px;padding:0 6px;width:100%;min-width:0}
+.sched>.hint{margin:8px 0 0}
+.person-edit .sched{padding:8px 7px 9px}
+.person-edit .sched .srow{grid-template-columns:28px 58px minmax(0,1fr) minmax(0,1fr);gap:4px}
+.person-edit .sched .srow.base{grid-template-columns:96px minmax(0,1fr) minmax(0,1fr)}
+.person-edit .sched .srow.pmode{grid-template-columns:minmax(0,1fr) minmax(0,1.5fr)}
+.sched input[type=time]{padding:0 3px;font-size:12px}
+.sched input[type=time]::-webkit-calendar-picker-indicator{margin:0;padding:0;width:11px}
+.schedsum span:last-child{white-space:normal;min-width:0;overflow-wrap:anywhere}
+.grp.agents .person-edit{border-left:4px solid color-mix(in srgb,var(--c) 40%,var(--border))}
+.person-edit .row{margin-top:6px}
+.person-edit .row:first-child{margin-top:0}
+.person-edit input[type=text]{height:32px;font-size:13px;padding:0 9px}
+.person-edit .pn{flex:1.35}
+.person-edit .pr{flex:1}
+.person-edit .pi{flex:1}
+.thumb{width:32px;height:32px;flex:none;border-radius:50%;border:1px dashed var(--ring);display:flex;align-items:center;justify-content:center;cursor:pointer;overflow:hidden;font-size:11px;font-weight:600;color:var(--mfg);background:var(--bg)}
+.thumb.has{border-style:solid;border-color:var(--c, var(--ring))}
+.thumb img{width:100%;height:100%;object-fit:cover}
+.thumb:hover{border-color:var(--fg);color:var(--fg)}
+.sched{margin-top:8px;padding:8px 10px 10px;border:1px dashed var(--border);border-radius:8px;background:var(--bg)}
+.sched .srow{display:grid;grid-template-columns:40px 64px minmax(0,1fr) minmax(0,1fr);gap:6px;align-items:center;margin-top:6px;font-size:12.5px}
+.sched .srow.base{grid-template-columns:110px minmax(0,1fr) minmax(0,1fr);font-weight:600}
+.sched input[type=time],.sched input[type=text]{height:30px;font:inherit;font-size:12.5px;padding:0 6px;width:100%;border:1px solid var(--border);border-radius:6px;background:transparent;color:var(--fg)}
+.sched input:disabled{opacity:.35}
+.sched .srow.off span{text-decoration:line-through;color:var(--mfg)}
+.sched input[type=checkbox]{width:30px;height:17px}
+.sched input[type=checkbox]::after{width:13px;height:13px}
+.sched input[type=checkbox]:checked::after{transform:translateX(13px)}
+button.on{color:var(--fg);border-color:var(--ring);background:var(--accent)}
+.thumb:focus-within{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ring)}
+
+#holder{margin:0 auto;position:relative}
+#page{color:var(--text,#222);position:absolute;top:0;left:0;transform-origin:0 0;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.06);background:#fff;padding:32px;display:flex;flex-direction:column;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+#bgimg{position:absolute;inset:0;pointer-events:none;background-position:center}
+#page header,#zone,#page footer{position:relative}
+#page header{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:start;gap:16px;text-align:center;flex:none;margin-bottom:12px}
+#page header .hlogo{justify-self:start;min-width:0}
+#page header .hlogo img{display:block;width:auto;height:auto;max-height:var(--plogo);max-width:none;transform:translate(var(--plogox,0px),var(--plogoy,0px))}
+#page header > *{grid-row:1}#page header .htitles{grid-column:2}
+#page header.logo-right .hlogo{grid-column:3;justify-self:end}#page header.logo-right .hlogo + .htitles + div{grid-column:1}
+#page header h2{font-size:var(--fsTitle);line-height:1.2}
+#page header p{font-size:calc(var(--fsTitle) * .5)}
+#page header h2:empty,#page header p:empty{display:none}
+#page footer{flex:none;text-align:center;font-size:12px;white-space:pre-wrap;margin-top:8px}
+#page footer:empty{display:none}
+#zone{flex:1;position:relative;overflow:hidden;min-height:0}
+#content{position:absolute;top:0;left:0;transform-origin:0 0}
+#content svg{position:absolute;top:0;left:0;overflow:visible;pointer-events:none}
+.node{position:absolute;touch-action:none;cursor:grab;user-select:none}
+.node.drag{cursor:grabbing;outline:2px dashed #1d4ed8;outline-offset:3px;z-index:5}
+
+.card{border:var(--bw) solid var(--c);border-radius:var(--radius);background:#fff;overflow:hidden;overflow-wrap:anywhere;box-shadow:var(--shadow)}
+.bubble h3{font-size:var(--fsPole);line-height:1.25;padding:calc(var(--pad) * .7) var(--pad);text-align:center;background:var(--c);color:var(--poleTxt,var(--on))}
+.bubble .body{padding:calc(var(--pad) * .5) var(--pad)}
+.bubble .body:empty{display:none}
+.bubble .body.tiles{padding:var(--pad)}
+.agent{padding:calc(var(--pad) * .6) var(--pad)}
+.frame{display:grid;gap:var(--gap);padding:var(--pad);background:var(--soft)}
+.fill-pastel .card{background:var(--soft)}
+.fill-solid .card{background:var(--c);color:var(--on)}
+.wk{display:flex;gap:calc(3px * var(--wk));margin-top:calc(4px * var(--wk))}
+.ptile .wk{justify-content:center}
+.wd{display:flex;flex-direction:column;align-items:center;gap:1px;font-size:calc(7px * var(--wk) + 3px);line-height:1;font-weight:600}
+.wd.off span{text-decoration:line-through;opacity:.55}
+.wtr{position:relative;width:calc(9px * var(--wk));height:calc(26px * var(--wk));border-radius:2px;background:rgba(127,127,127,.2);overflow:hidden}
+.wseg{position:absolute;left:0;right:0;background:var(--c);border-radius:2px}
+.fill-solid .wseg{background:var(--on)}
+.sub.wtx{margin-top:2px;font-size:calc(var(--fsRole) * var(--wtx, 1))}
+.person>.ptx{min-width:0;flex:1}
+.person>.wk{margin:0 0 0 auto;flex:none;align-self:center}
+.person.wkright{flex-wrap:wrap;row-gap:2px}
+.person.wkright>.wtx{flex-basis:100%;padding-left:calc(var(--ph) + 8px);margin-top:0}
+.person.wkright.noav>.wtx{padding-left:0}
+.wk.rows{flex-direction:column;gap:calc(2px * var(--wk))}
+.wk.rows .wd{flex-direction:row-reverse;justify-content:flex-end;gap:calc(3px * var(--wk))}
+.wk.rows .wd span{width:calc(6px * var(--wk) + 4px)}
+.wk.rows .wtr{width:calc(42px * var(--wk));height:calc(5px * var(--wk) + 1px)}
+.wk.rows .wseg{top:0;bottom:0}
+.ptile .wk.rows{align-items:center}
+.card.plan{display:grid;padding:0;background:#fff;color:var(--text,#222)}
+.plan>div{min-height:var(--prow);display:flex;align-items:center;border-bottom:1px solid rgba(127,127,127,.2)}
+.plan .ph{font-size:var(--fsRole);font-weight:700;justify-content:center;padding:3px 6px;background:var(--soft);border-left:1px solid rgba(127,127,127,.2)}
+.plan .ph.pole{background:var(--c);color:var(--poleTxt,var(--on));font-size:var(--fsPole);justify-content:center;align-items:flex-start;flex-direction:column;padding:3px var(--pad);border-left:none}
+.plan .ph.pole small{font-size:var(--fsRole);font-weight:600;opacity:.9;line-height:1.2}
+.plan .pw{flex-direction:column;align-items:flex-start;justify-content:center;padding:2px var(--pad)}
+.plan .pc{position:relative;border-left:1px solid rgba(127,127,127,.2)}
+.plan .pb{position:absolute;top:16%;bottom:16%;background:var(--c);color:var(--on);border-radius:3px;font-size:calc(var(--fsRole) * .92);font-weight:600;display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden}
+.plan .pna{width:100%;text-align:center;opacity:.45}
+.plan .pc{background-image:repeating-linear-gradient(90deg,rgba(127,127,127,.16) 0 1px,transparent 1px var(--gs,100%))}
+.plan .pbo.chip{transform:translate(-50%,-50%);background:rgba(255,255,255,.92);border:1px solid var(--c);border-radius:4px;padding:0 3px;line-height:1.25;z-index:1}
+.plan .pbo{position:absolute;top:50%;transform:translateY(-50%);font-size:calc(var(--fsRole) * .85);font-weight:600;white-space:nowrap;color:var(--text,#222)}
+.plan .pax{position:relative;display:block;min-height:0;height:calc(var(--fax,9px) * 1.35 + var(--radius) * .45 + 3px);font-size:var(--fax,9px);opacity:.7;border-bottom:none;border-left:1px solid rgba(127,127,127,.2)}
+.plan .pax span{position:absolute;top:1px;transform:translateX(-50%);white-space:nowrap;line-height:1.3}
+.plan .pax span.first{left:3px;transform:none}
+.plan .pax span.last{right:3px;transform:none}
+.plan>.pax:last-child span.last{right:calc(var(--radius) * .12 + 3px)}
+.plan .pax0{min-height:0;border-bottom:none}
+.plan-empty{font-size:16px;color:#666;padding:20px;text-align:center;max-width:420px}
+.fill-solid .sub{color:var(--on);opacity:.85}
+.fill-solid .bubble h3{background:transparent;color:inherit;border-bottom:1px solid currentColor}
+.fill-solid .avatar{background:#fff}
+.fill-outline .bubble h3{background:transparent;color:inherit;border-bottom:var(--bw) solid var(--c)}
+.fill-outline .frame{background:#fff}
+.person{display:flex;gap:8px;align-items:center;padding:3px 0}
+.bubble .person+.person{border-top:1px solid rgba(127,127,127,.25)}
+.name{font-size:var(--fsName);font-weight:600;line-height:1.25}
+.sub{font-size:var(--fsRole);line-height:1.25}
+.avatar{width:var(--ph);height:var(--ph);border-radius:var(--phr);flex:none;object-fit:cover;background:var(--soft);color:#222;display:flex;align-items:center;justify-content:center;font-size:calc(var(--ph) * .36);font-weight:600;border:2px solid var(--c)}
+.ptile{text-align:center;display:flex;flex-direction:column;align-items:center;gap:1px}
+.ptile .avatar{width:calc(var(--ph) * 2);height:calc(var(--ph) * 2);font-size:calc(var(--ph) * .7);border-width:3px;margin-bottom:5px}
+.tiles{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--gap)}
+.tiles>.ptile{width:var(--tileW)}
+.ghost{opacity:.35}
+.school{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;background:var(--c);color:var(--on);font-weight:700;font-size:var(--fsSchool);line-height:1.2;overflow:hidden;overflow-wrap:anywhere;box-shadow:var(--shadow)}
+.school img{max-width:90%;min-height:0;object-fit:contain}
+
+@media (max-width:800px){body{flex-direction:column;height:auto;overflow:auto}#panel{width:100%}}
+@media print{
+  body{display:block;height:auto;overflow:visible;background:#fff}
+  #panel,#warn,#home,#toast{display:none!important}
+  #preview{padding:0;overflow:visible}
+  #holder{margin:0;width:auto!important;height:auto!important}
+  #page{position:relative;transform:none!important;box-shadow:none}
+  .node{cursor:auto}
+}
+</style>
+<style id="paper"></style>
+</head>
+<body>
+<aside id="panel">
+  <div class="top">
+    <h1>Organigramme</h1>
+    <div class="actions">
+      <button id="save" title="Enregistrer dans l'école ou le fichier en cours (Ctrl+S)">Enregistrer</button>
+      <button class="primary" id="print" title="Imprimer, ou choisir « Enregistrer au format PDF » dans la fenêtre d'impression">Imprimer / PDF</button>
+    </div>
+    <div class="toolbar">
+      <button id="undo" class="small" title="Annuler (Ctrl+Z)">↶ Annuler</button>
+      <button id="redo" class="small" title="Rétablir (Ctrl+Y)">↷ Rétablir</button>
+      <details class="more"><summary class="small btn">Plus…</summary>
+        <div class="menu">
+          <button id="open" title="Ouvrir un fichier .json d'organigramme">Rouvrir un fichier…</button>
+          <button id="export" title="Télécharger une copie séparée de cet organigramme">Exporter une copie</button>
+          <button id="reset" class="danger" title="Repartir d'un organigramme vide">Tout effacer</button>
+        </div>
+      </details>
+      <input type="file" id="load" accept=".json,application/json" hidden>
+    </div>
+    <p class="hint" id="saveStatus"></p>
+    <div class="tabs" role="tablist">
+      <button type="button" role="tab" data-tab="people" aria-selected="true">👥 Personnes</button>
+      <button type="button" role="tab" data-tab="layout" aria-selected="false">🎨 Mise en page</button>
+    </div>
+  </div>
+  <section id="tab-people" role="tabpanel">
+    <div class="block" id="schools"></div>
+    <h2 class="sect">Pôles et personnes</h2>
+    <p class="hint">Clique sur un pôle pour l'ouvrir. Les cases sans nom ni photo n'apparaissent pas à l'impression.</p>
+    <div class="block periods" id="periodsPeople"></div>
+    <div id="poles"></div>
+    <div class="row"><button id="addPole" style="flex:1" title="Crée un pôle vide à nommer">+ Nouveau pôle</button>
+      <select id="addPoleType" style="flex:1" aria-label="Ajouter un pôle existant"><option value="">+ Pôle existant…</option></select></div>
+  </section>
+  <section id="tab-layout" role="tabpanel" hidden>
+    <p class="hint">Astuce : fais glisser les cases dans l'aperçu pour les déplacer.</p>
+    <div class="block periods" id="periodsLayout"></div>
+    <div class="block" id="styleShared"></div>
+    <div id="settings"></div>
+  </section>
+  <div class="foot">
+    <div class="uirow" title="Apparence de ce panneau (n'affecte pas le PDF)"><span>Apparence du panneau</span><span>☾</span><input type="range" id="uiLight" min="0" max="100" step="1"><span>☀</span>
+      <select id="uiTint"><option value="zinc">Neutre</option><option value="slate">Bleuté</option><option value="stone">Chaud</option></select></div>
+    <p class="safe">Hors ligne : connexions bloquées, rien n'est envoyé. Les données restent sur cet ordinateur.</p>
+    <p class="hint credit">Organigramme, par Dev-Moulin · logiciel libre, licence MIT</p>
+  </div>
+</aside>
+
+<main id="preview">
+  <div id="home" hidden></div>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <p id="warn"></p>
+  <div id="holder"><div id="page">
+    <div id="bgimg"></div>
+    <header><div class="hlogo"></div><div class="htitles"><h2></h2><p></p></div><div></div></header>
+    <div id="zone"><div id="content"></div></div>
+    <footer></footer>
+  </div></div>
+</main>
+
+<script>
+"use strict";
+const PALETTES = {
+  "Vive": ["#ea580c","#0891b2","#16a34a","#9333ea","#db2777","#2563eb","#ca8a04","#dc2626"],
+  "Pastel": ["#f8c9a0","#a9e0e4","#b7e1b0","#d3bdf0","#f6bdd3","#a5c8f2","#f5e29a","#f4b0ac"],
+  "Nature": ["#a16207","#0f766e","#3f6212","#9a3412","#4d7c0f","#155e75","#78350f","#365314"],
+  "Océan": ["#0369a1","#0e7490","#115e59","#1e40af","#0284c7","#0f766e","#0c4a6e","#334155"],
+  "Sobre": ["#374151","#4b5563","#6b7280","#1f2937","#525252","#475569","#57534e","#3f3f46"]
+};
+const FONTS = [
+  ["system-ui, 'Segoe UI', Arial, sans-serif","Moderne"],
+  ["Georgia, 'Times New Roman', serif","Classique"],
+  ["'Trebuchet MS', Verdana, sans-serif","Douce"],
+  ["'Comic Sans MS', 'Comic Neue', 'Chalkboard SE', cursive","École (manuscrite)"]
+];
+const SIZES = {"A4 landscape":[1122,793],"A4 portrait":[793,1122],"A3 landscape":[1587,1122],"A3 portrait":[1122,1587]};
+const LAYOUTS = ["round","columns","photos","planning"];
+const INDENT = 28;
+
+const uid = () => Math.random().toString(36).slice(2,10);
+const person = role => ({id:uid(),name:"",role:role || "",info:"",photo:""});
+/* leadRole === null : pôle sans responsable (les agents sont reliés directement à la bulle du pôle). */
+const pole = (name,color,leadRole,agentRole,nAgents = 2) => ({id:uid(),name,color,len1:null,len2:null,
+  leads:leadRole === null ? [] : [person(leadRole)], agents:Array.from({length:nAgents}, () => person(agentRole))});
+/* Pôles types : ceux de toute nouvelle école, et ceux du menu « Ajouter un pôle existant ». */
+const POLE_TYPES = [
+  {name:"Restauration", make:() => pole("Restauration","#ea580c","Responsable d'Office","Agent de restauration")},
+  {name:"ATSEM", make:() => pole("ATSEM","#0891b2","Référent ATSEM","ATSEM")},
+  {name:"Entretien", make:() => pole("Entretien","#80ceff",null,"Entretien")},
+  {name:"Gardiennes", make:() => pole("Gardiennes","#16a34a","Gardienne","Gardienne",0)}
+];
+const defaults = () => ({
+  layout:"round", paper:"A4 landscape",
+  L1:70, L2:50, angle:180, hub:"", perRound:6, perColumns:1, perPhotos:3, gap:12, poleGap:40, agentLinks:"each", sortAgents:"alpha",
+  textColor:"#000000", poleText:"text", schoolText:"#ffffff", pageLogo:"", pageLogoSize:70, pageLogoSide:"right", pageLogoX:0, pageLogoY:0,
+  fill:"header", font:FONTS[0][0], bg:"#ffffff", radius:12, border:2, cardW:210, pad:8,
+  shOn:false, shX:0, shY:4, shBlur:12, shSpread:0, shColor:"#000000", shOpacity:20,
+  lnStyle:"curve", lnWidth:2.5, lnDash:"solid", lnColorMode:"pole", lnColor:"#6b7280",
+  fsTitle:30, fsPole:16, fsName:14, fsRole:12, avatars:true, phShape:"circle", phSize:36,
+  schoolName:"Nom de l'école", schoolColor:"#374151", logo:"", showName:true, centerShape:"circle", centerW:150, centerH:70, centerRadius:16, fsSchool:18, logoSize:55,
+  bgImg:"", bgFit:"cover", bgOpacity:100,
+  title:"Notre équipe", subtitle:"Année scolaire 2026-2027", note:"",
+  poles:POLE_TYPES.map(t => t.make()),
+  pageMargin:32, showWeek:true, weekPos:"below", weekStyle:"cols", weekSize:100, weekTextSize:100, weekText:true, hAuto:"auto", hStart:7, hEnd:19, planRow:28, planDayW:120, planAll:true, planFill:true,
+  periods:[], period:"", planCompare:"",
+  offsets:{round:{},columns:{},photos:{},planning:{}}
+});
+
+const notRound = s => s.layout !== "round";
+const SPEC = [
+  ["Format", true, [
+    {t:"select",k:"layout",l:"Présentation",o:[["round","En rond (arbre en étoile)"],["columns","Colonnes"],["photos","Trombinoscope"],["planning","Planning des horaires"]]},
+    {t:"select",k:"paper",l:"Papier",o:[["A4 landscape","A4 paysage"],["A4 portrait","A4 portrait"],["A3 landscape","A3 paysage"],["A3 portrait","A3 portrait"]]},
+    {t:"range",k:"pageMargin",l:"Marge blanche autour de la page",min:6,max:60,step:2,u:" px"}
+  ]],
+  ["Disposition et longueurs des traits", true, [
+    {t:"range",k:"L1",l:"Longueur école → responsables",min:10,max:300,step:5,u:" px"},
+    {t:"range",k:"L2",l:"Longueur responsables → agents",min:10,max:300,step:5,u:" px"},
+    {t:"range",k:"angle",l:"Angle de départ",min:0,max:355,step:5,u:"°",show:s => s.layout === "round"},
+    {t:"range",k:"perRound",l:"Agents par rangée",min:1,max:12,step:1,u:"",show:s => s.layout === "round"},
+    {t:"range",k:"perColumns",l:"Agents par ligne",min:1,max:6,step:1,u:"",show:s => s.layout === "columns"},
+    {t:"range",k:"perPhotos",l:"Agents par ligne",min:1,max:8,step:1,u:"",show:s => s.layout === "photos"},
+    {t:"range",k:"gap",l:"Espace entre agents",min:0,max:60,step:2,u:" px"},
+    {t:"range",k:"poleGap",l:"Espace entre pôles",min:0,max:150,step:5,u:" px"},
+    {t:"select",k:"agentLinks",l:"Liaison vers les agents",o:[["each","Un trait par agent"],["frame","Un cadre qui regroupe les agents"]]},
+    {t:"select",k:"sortAgents",l:"Ordre des agents",o:[["alpha","Alphabétique"],["last","Alphabétique par nom de famille (dernier mot)"],["manual","Ordre de saisie"]],ed:true},
+    {t:"button",l:"Replacer automatiquement les cases déplacées",fn:() => resetPositions()}
+  ]],
+  ["Horaires", false, [
+    {t:"check",k:"showWeek",l:"Mini-semaine dans les cases de l'organigramme"},
+    {t:"select",k:"weekPos",l:"Place de la mini-semaine",o:[["below","Sous le rôle"],["right","À droite du nom"]],show:s => s.showWeek},
+    {t:"select",k:"weekStyle",l:"Forme de la mini-semaine",o:[["cols","Barres verticales (une colonne par jour)"],["rows","Barres horizontales (une ligne par jour)"]],show:s => s.showWeek},
+    {t:"range",k:"weekSize",l:"Taille de la mini-semaine",min:50,max:250,step:10,u:" %",show:s => s.showWeek},
+    {t:"check",k:"weekText",l:"Écrire aussi les horaires en toutes lettres",show:s => s.showWeek},
+    {t:"range",k:"weekTextSize",l:"Taille du texte des horaires",min:60,max:160,step:5,u:" %",show:s => s.showWeek && s.weekText},
+    {t:"button",l:"Afficher le planning ⇄ revenir à l'organigramme",fn:() => togglePlanning()},
+    {t:"select",k:"hAuto",l:"Plage horaire affichée",o:[["auto","Automatique : de la première arrivée au dernier départ"],["manual","Manuelle"]]},
+    {t:"range",k:"hStart",l:"Journée affichée : début",min:5,max:11,step:1,u:" h",show:s => s.hAuto === "manual"},
+    {t:"range",k:"hEnd",l:"Journée affichée : fin",min:13,max:22,step:1,u:" h",show:s => s.hAuto === "manual"},
+    {t:"check",k:"planFill",l:"Planning : remplir toute la page (jours plus larges, lignes plus hautes)",show:s => s.layout === "planning"},
+    {t:"range",k:"planRow",l:"Planning : hauteur des lignes (minimum)",min:16,max:60,step:2,u:" px",show:s => s.layout === "planning"},
+    {t:"range",k:"planDayW",l:"Planning : largeur des jours (minimum)",min:60,max:220,step:5,u:" px",show:s => s.layout === "planning"},
+    {t:"check",k:"planAll",l:"Planning : montrer aussi les personnes sans horaires",show:s => s.layout === "planning"}
+  ]],
+  ["Cases et couleurs", false, [
+    {t:"palette"},
+    {t:"select",k:"fill",l:"Remplissage",o:[["header","Bandeau de couleur"],["pastel","Fond pastel"],["solid","Couleur pleine"],["outline","Contour seul"]]},
+    {t:"select",k:"font",l:"Police",o:FONTS},
+    {t:"range",k:"radius",l:"Arrondi des cases",min:0,max:40,step:1,u:" px"},
+    {t:"range",k:"border",l:"Épaisseur de la bordure",min:0,max:6,step:.5,u:" px"},
+    {t:"range",k:"cardW",l:"Largeur des cases",min:140,max:320,step:5,u:" px"},
+    {t:"range",k:"pad",l:"Marge intérieure",min:2,max:20,step:1,u:" px"}
+  ]],
+  ["Ombre", false, [
+    {t:"check",k:"shOn",l:"Activer l'ombre"},
+    {t:"range",k:"shX",l:"Décalage X",min:-20,max:20,step:1,u:" px",show:s => s.shOn},
+    {t:"range",k:"shY",l:"Décalage Y",min:-20,max:20,step:1,u:" px",show:s => s.shOn},
+    {t:"range",k:"shBlur",l:"Flou",min:0,max:40,step:1,u:" px",show:s => s.shOn},
+    {t:"range",k:"shSpread",l:"Étalement",min:-10,max:20,step:1,u:" px",show:s => s.shOn},
+    {t:"color",k:"shColor",l:"Couleur",show:s => s.shOn},
+    {t:"range",k:"shOpacity",l:"Opacité",min:0,max:100,step:1,u:" %",show:s => s.shOn}
+  ]],
+  ["Traits", false, [
+    {t:"select",k:"lnStyle",l:"Forme",o:[["straight","Droits"],["curve","Courbes"],["elbow","Coudés"],["rounded","Coudés arrondis"]]},
+    {t:"range",k:"lnWidth",l:"Épaisseur",min:.5,max:8,step:.5,u:" px"},
+    {t:"select",k:"lnDash",l:"Motif",o:[["solid","Plein"],["dash","Tirets"],["dot","Pointillés"]]},
+    {t:"select",k:"lnColorMode",l:"Couleur",o:[["pole","Couleur du pôle"],["gray","Gris"],["custom","Couleur choisie"]]},
+    {t:"color",k:"lnColor",l:"Couleur choisie",show:s => s.lnColorMode === "custom"}
+  ]],
+  ["Textes et photos", false, [
+    {t:"color",k:"textColor",l:"Couleur des textes"},
+    {t:"select",k:"poleText",l:"Couleur des noms de pôles",o:[["text","Comme les textes"],["auto","Automatique (selon le fond)"],["white","Blanc"]]},
+    {t:"range",k:"fsTitle",l:"Taille du titre",min:16,max:56,step:1,u:" px"},
+    {t:"range",k:"fsPole",l:"Taille des noms de pôles",min:11,max:28,step:1,u:" px"},
+    {t:"range",k:"fsName",l:"Taille des noms",min:9,max:24,step:1,u:" px"},
+    {t:"range",k:"fsRole",l:"Taille des rôles",min:8,max:20,step:1,u:" px"},
+    {t:"check",k:"avatars",l:"Afficher photos ou initiales"},
+    {t:"select",k:"phShape",l:"Forme des photos",o:[["circle","Ronde"],["rounded","Arrondie"],["square","Carrée"]],show:s => s.avatars},
+    {t:"range",k:"phSize",l:"Taille des photos",min:20,max:100,step:2,u:" px",show:s => s.avatars}
+  ]],
+  ["École (centre)", false, [
+    {t:"text",k:"schoolName",l:"Nom de l'école"},
+    {t:"color",k:"schoolColor",l:"Couleur"},
+    {t:"color",k:"schoolText",l:"Couleur du texte"},
+    {t:"select",k:"centerShape",l:"Forme",o:[["circle","Rond"],["card","Comme les autres cases"],["custom","Arrondi personnalisé"]]},
+    {t:"range",k:"centerW",l:"Largeur",min:60,max:420,step:5,u:" px"},
+    {t:"range",k:"centerH",l:"Hauteur",min:36,max:420,step:2,u:" px",show:s => s.centerShape !== "circle"},
+    {t:"range",k:"centerRadius",l:"Arrondi",min:0,max:210,step:1,u:" px",show:s => s.centerShape === "custom"},
+    {t:"range",k:"fsSchool",l:"Taille du nom",min:10,max:44,step:1,u:" px"},
+    {t:"image",k:"logo",l:"Logo (dans la case de l'école)",mode:"logo"},
+    {t:"range",k:"logoSize",l:"Taille du logo",min:15,max:95,step:1,u:" %",show:s => !!s.logo},
+    {t:"check",k:"showName",l:"Afficher le nom avec le logo",show:s => !!s.logo}
+  ]],
+  ["Fond de page", false, [
+    {t:"color",k:"bg",l:"Couleur de fond"},
+    {t:"image",k:"bgImg",l:"Image de fond (toute la page)",mode:"bg"},
+    {t:"select",k:"bgFit",l:"Affichage de l'image",o:[["cover","Remplir la page"],["contain","Image entière"],["repeat","Mosaïque"]],show:s => !!s.bgImg},
+    {t:"range",k:"bgOpacity",l:"Opacité de l'image",min:5,max:100,step:1,u:" %",show:s => !!s.bgImg}
+  ]],
+  ["Titres et logo", false, [
+    {t:"image",k:"pageLogo",l:"Logo en haut de page",mode:"logo"},
+    {t:"select",k:"pageLogoSide",l:"Côté du logo",o:[["right","À droite"],["left","À gauche"]],show:s => !!s.pageLogo},
+    {t:"range",k:"pageLogoSize",l:"Hauteur du logo",min:24,max:200,step:2,u:" px",show:s => !!s.pageLogo},
+    {t:"range",k:"pageLogoX",l:"Décaler le logo (gauche ↔ droite)",min:-200,max:200,step:2,u:" px",show:s => !!s.pageLogo},
+    {t:"range",k:"pageLogoY",l:"Décaler le logo (haut ↕ bas)",min:-60,max:200,step:2,u:" px",show:s => !!s.pageLogo},
+    {t:"text",k:"title",l:"Titre"},
+    {t:"text",k:"subtitle",l:"Sous-titre"},
+    {t:"textarea",k:"note",l:"Note en bas de page"}
+  ]]
+];
+
+let state = defaults();
+let photos = {};
+let dirty = false;
+let view = null;
+let zoomZ = 1;
+const CTRLS = [];
+const IMGUI = [];
+
+const $ = s => document.querySelector(s);
+function applyUi(L, tint){
+  const [h,sat] = {zinc:[240,5], slate:[215,22], stone:[30,8]}[tint] || [240,5];
+  const c = l => "hsl(" + h + " " + sat + "% " + Math.max(0,Math.min(100,l)) + "%)";
+  const dark = L < 60, v = {};
+  if(dark){
+    const b = 4 + L * .45;
+    Object.assign(v, {bg:c(b), card:c(b+2.5), muted:c(b+12), border:c(b+11), accent:c(b+6), fg:c(98), mfg:c(74), ring:c(55), primary:c(98), pfg:c(10), pv:c(b+3), dot:c(b+10), sw:c(b+20)});
+  } else {
+    const b = 90 + (L-60) * .25;
+    Object.assign(v, {bg:c(b), card:c(Math.min(100,b+2)), muted:c(b-11), border:c(b-12), accent:c(b-5), fg:c(10), mfg:c(36), ring:c(55), primary:c(12), pfg:c(98), pv:c(b-7), dot:c(b-16), sw:c(b-22)});
+  }
+  const st = document.documentElement.style;
+  for(const k in v) st.setProperty("--" + k, v[k]);
+  document.body.style.colorScheme = dark ? "dark" : "light";
+  const sl = $("#uiLight"); sl.value = L; fillRange(sl); $("#uiTint").value = tint;
+  try{ localStorage.setItem("organigramme-ui", JSON.stringify({L, tint})); }catch(e){}
+}
+const fillRange = r => r.style.setProperty("--p", ((r.value - r.min) / (r.max - r.min) * 100) + "%");
+function el(tag, props, ...kids){
+  const e = document.createElement(tag);
+  Object.assign(e, props || {});
+  e.append(...kids.filter(k => k !== null && k !== undefined && k !== false && k !== ""));
+  return e;
+}
+const rgb = h => [1,3,5].map(i => parseInt(h.slice(i,i+2),16));
+const isColor = v => typeof v === "string" && /^#[0-9a-f]{6}$/i.test(v);
+function paint(node, color){
+  const [r,g,b] = rgb(color);
+  node.style.setProperty("--c", color);
+  node.style.setProperty("--on", (r*299+g*587+b*114)/1000 > 150 ? "#111111" : "#ffffff");
+  node.style.setProperty("--soft", "rgb(" + [r,g,b].map(v => Math.round(v*.16+255*.84)).join(",") + ")");
+  return node;
+}
+const named = p => p.name.trim() !== "";
+const initials = n => n.trim().split(/\s+/).slice(0,2).map(w => [...w][0] || "").join("").toUpperCase() || "?";
+function sortAgents(list){
+  const mode = state.sortAgents;
+  if(mode === "manual") return list;
+  const key = p => { const n = p.name.trim().toLocaleLowerCase("fr"); return mode === "last" ? n.split(/\s+/).pop() + " " + n : n; };
+  return [...list].sort((a,b) => (named(a) ? 0 : 1) - (named(b) ? 0 : 1) || key(a).localeCompare(key(b), "fr", {sensitivity:"base", numeric:true}));
+}
+const tileW = () =>Math.max(100, Math.round(state.cardW * .72));
+
+function avatar(p){
+  return p.photo && photos[p.photo] ? el("img",{className:"avatar",src:photos[p.photo],alt:""}) : el("span",{className:"avatar",textContent:initials(p.name)});
+}
+/* ---------- Horaires : une semaine de 5 jours, chaque jour null (non travaillé) ou [début, fin] en minutes ---------- */
+const DAYS = ["Lundi","Mardi","Mercredi","Jeudi","Vendredi"], DAY1 = ["L","M","M","J","V"], DAY3 = ["lun.","mar.","mer.","jeu.","ven."];
+const hm = m => Math.floor(m/60) + " h" + (m % 60 ? " " + String(m % 60).padStart(2,"0") : "");
+const hmShort = m => Math.floor(m/60) + "h" + (m % 60 ? String(m % 60).padStart(2,"0") : "");
+const toMin = v => { const m = /^(\d{1,2}):(\d{2})$/.exec(v || ""); return m ? Number(m[1])*60 + Number(m[2]) : null; };
+const toTime = m => String(Math.floor(m/60)).padStart(2,"0") + ":" + String(m % 60).padStart(2,"0");
+const hasSched = p => !!(p.sched && p.sched.days.some(Boolean));
+/* Périodes (vacances…) : "" = période scolaire. p.per[id] absent = même horaire qu'en période scolaire ; {off:true} = ne travaille pas. */
+const OFF = Object.freeze({days:Object.freeze([null,null,null,null,null]), pct:"", off:true});
+const periodName = id => id ? ((state.periods.find(x => x.id === id) || {}).name || "Période") : "Période scolaire";
+/* Chaque personne : « pole » = suit l'horaire du pôle (par défaut), « own » = horaire personnel, « none » = sans horaire.
+   Les fichiers d'avant (horaire saisi, pas de mode) sont lus comme « horaire personnel ». */
+const modeOf = p => p.mode === "own" || p.mode === "none" || p.mode === "pole" ? p.mode : p.sched && (hasSched(p) || p.sched.pct) ? "own" : "pole";
+const personPct = p => (modeOf(p) === "own" ? p.sched && p.sched.pct : p.pct) || "";
+const blankDays = () => [null,null,null,null,null];
+const copyDays = days => (days || blankDays()).map(d => d ? [d[0], d[1]] : null);
+const poleHas = po => !!(po && po.sched && po.sched.days.some(Boolean));
+function baseSched(p, po){
+  const m = modeOf(p);
+  if(m === "none") return undefined;
+  if(m === "own") return p.sched;
+  const pct = p.pct || "";
+  if(poleHas(po)) return {days:po.sched.days, pct};
+  return pct ? {days:blankDays(), pct} : undefined;
+}
+/* Ordre : réglage de la personne pour cette période, sinon règle du pôle pour cette période, sinon horaire scolaire. */
+function effSched(p, po, pid){
+  const base = baseSched(p, po);
+  if(!pid) return base;
+  const v = p.per && p.per[pid];
+  if(v) return v.off ? OFF : v;
+  if(modeOf(p) === "none") return undefined;
+  const pv = po && po.per && po.per[pid];
+  if(pv) return pv.off ? OFF : {days:pv.days, pct:personPct(p)};
+  return base;
+}
+const asPeriod = (p, pid, po) => { const sc = effSched(p, po, pid); return sc === p.sched ? p : {...p, sched:sc, src:p}; };
+/* Période comparée sur le planning : null si aucune (ou si c'est la même que la période affichée). */
+const cmpTarget = () => {
+  const c = state.planCompare; if(!c) return null;
+  const id = c === "school" ? "" : c;
+  if(id && !state.periods.some(x => x.id === id)) return null;
+  return id === state.period ? null : id;
+};
+/* Plage horaire commune à toute la page (mêmes échelles partout). Automatique : de la première arrivée au dernier départ,
+   arrondis à l'heure. Manuelle : les réglages, élargis si quelqu'un dépasse, pour ne jamais couper une barre. */
+let RANGE = null;
+const dayRange = () => RANGE || manualRange();
+const manualRange = () => { const a = state.hStart*60, b = Math.max(state.hEnd, state.hStart + 1)*60; return [a, b, b - a]; };
+function computeRange(poles){
+  let lo = Infinity, hi = -Infinity;
+  const take = sc => { if(sc && sc.days) for(const d of sc.days) if(d){ lo = Math.min(lo, d[0]); hi = Math.max(hi, d[1]); } };
+  const cmp = state.layout === "planning" ? cmpTarget() : null;
+  for(const g of poles) for(const p of [...g.leads, ...g.agents]){ take(p.sched); if(cmp !== null) take(effSched(p.src || p, g.po, cmp)); }
+  let [a, b] = manualRange();
+  if(lo === Infinity) return [a, b, b - a];
+  const fa = Math.floor(lo / 60) * 60, cb = Math.ceil(hi / 60) * 60;
+  if(state.hAuto === "manual"){ a = Math.min(a, fa); b = Math.max(b, cb); }
+  else { a = fa; b = cb; if(b - a < 180){ const pad = Math.ceil((180 - (b - a)) / 120) * 60; a = Math.max(0, a - pad); b = Math.min(1440, b + pad); } }
+  return [a, b, b - a];
+}
+/* En toutes lettres, seulement les différences : l'horaire le plus fréquent, puis les jours qui changent. */
+function schedText(sc){
+  const key = d => d[0] + "-" + d[1], count = {};
+  sc.days.forEach(d => { if(d) count[key(d)] = (count[key(d)] || 0) + 1; });
+  const main = Object.keys(count).sort((x, y) => count[y] - count[x])[0];
+  if(!main) return "";
+  const [a, b] = main.split("-").map(Number), parts = [hm(a) + " – " + hm(b)];
+  sc.days.forEach((d, i) => {
+    if(!d) parts.push("pas le " + DAYS[i].toLowerCase());
+    else if(key(d) !== main) parts.push(DAY3[i] + " " + hm(d[0]) + " – " + hm(d[1]));
+  });
+  return parts.join(" · ");
+}
+function weekEl(p){
+  const [a, b, R] = dayRange(), rows = state.weekStyle === "rows", w = el("div",{className:"wk" + (rows ? " rows" : "")});
+  w.style.setProperty("--wk", state.weekSize / 100);
+  p.sched.days.forEach((d, i) => {
+    const tr = el("div",{className:"wtr"});
+    if(d){
+      const seg = el("div",{className:"wseg"});
+      const p0 = Math.max(0, (d[0] - a) / R * 100) + "%", p1 = Math.max(0, (b - d[1]) / R * 100) + "%";
+      if(rows){ seg.style.left = p0; seg.style.right = p1; } else { seg.style.top = p0; seg.style.bottom = p1; }
+      tr.append(seg);
+    }
+    w.append(el("div",{className:"wd" + (d ? "" : " off"),title:DAYS[i] + (d ? " : " + hm(d[0]) + " – " + hm(d[1]) : " : non travaillé")}, tr, el("span",{textContent:DAY1[i]})));
+  });
+  return w;
+}
+function texts(p, week = true, txt = true){
+  const sc = state.showWeek && hasSched(p), pct = p.sched && p.sched.pct;
+  return [el("div",{className:"name",textContent:named(p) ? p.name : "Prénom Nom"}),
+    (p.role || pct) && el("div",{className:"sub",textContent:[p.role, pct].filter(Boolean).join(" · ")}),
+    p.info && el("div",{className:"sub",textContent:p.info}),
+    p.sched && p.sched.off && el("div",{className:"sub wtx",textContent:"Ne travaille pas sur cette période"}),
+    week && sc && weekEl(p),
+    txt && sc && state.weekText && el("div",{className:"sub wtx",textContent:schedText(p.sched)})];
+}
+const personRow = p => {
+  const right = state.weekPos === "right" && state.showWeek && hasSched(p);
+  if(!right) return el("div",{className:"person" + (named(p) ? "" : " ghost")}, state.avatars && avatar(p), el("div",{className:"ptx"}, ...texts(p)));
+  // Mini-semaine à droite du nom ; le texte des horaires passe sur toute la largeur, sous le nom.
+  return el("div",{className:"person wkright" + (state.avatars ? "" : " noav") + (named(p) ? "" : " ghost")}, state.avatars && avatar(p),
+    el("div",{className:"ptx"}, ...texts(p, false, false)), weekEl(p),
+    state.weekText && el("div",{className:"sub wtx",textContent:schedText(p.sched)}));
+};
+const personTile = p => el("div",{className:"ptile" + (named(p) ? "" : " ghost")}, state.avatars && avatar(p), ...texts(p));
+function bubble(po, leads, tiles){
+  const body = tiles ? el("div",{className:"body tiles"}, ...leads.map(personTile)) : el("div",{className:"body"}, ...leads.map(personRow));
+  return paint(el("div",{className:"card bubble"}, el("h3",{textContent:po.name || "Pôle"}), body), po.color);
+}
+const agentCard = (po, p, tiles) => paint(el("div",{className:"card agent"}, tiles ? personTile(p) : personRow(p)), po.color);
+function frame(po, agents, cols, tiles){
+  const f = paint(el("div",{className:"card frame"}, ...agents.map(tiles ? personTile : personRow)), po.color);
+  f.style.gridTemplateColumns = "repeat(" + cols + ",minmax(0,1fr))";
+  return f;
+}
+function schoolNode(){
+  const s = state, circle = s.centerShape === "circle";
+  const img = s.logo && photos[s.logo] ? el("img",{src:photos[s.logo],alt:""}) : null;
+  if(img) img.style.maxHeight = s.logoSize + "%";
+  const txt = (!img || s.showName) && s.schoolName ? el("span",{textContent:s.schoolName}) : null;
+  const e = paint(el("div",{className:"school"}, img, txt), s.schoolColor);
+  e.style.color = s.schoolText;
+  e.style.width = s.centerW + "px";
+  e.style.height = (circle ? s.centerW : s.centerH) + "px";
+  e.style.borderRadius = circle ? "50%" : s.centerShape === "card" ? "var(--radius)" : s.centerRadius + "px";
+  e.style.padding = circle ? Math.round(s.centerW * .14) + "px" : "8px 14px";
+  return e;
+}
+
+const center = n => ({x:n.x+n.w/2, y:n.y+n.h/2});
+function union(list){
+  const x = Math.min(...list.map(n => n.x)), y = Math.min(...list.map(n => n.y));
+  return {x, y, w:Math.max(...list.map(n => n.x+n.w))-x, h:Math.max(...list.map(n => n.y+n.h))-y};
+}
+const hit = (a,b,m) => a.x < b.x+b.w+m && b.x < a.x+a.w+m && a.y < b.y+b.h+m && b.y < a.y+a.h+m;
+const edge = (w,h,u) => Math.min(u.x ? w/2/Math.abs(u.x) : Infinity, u.y ? h/2/Math.abs(u.y) : Infinity);
+const len1 = po => po.len1 === null ? state.L1 : po.len1;
+const len2 = po => po.len2 === null ? state.L2 : po.len2;
+
+/* Pôle relais (state.hub) : l'école n'est reliée qu'à ce pôle, et les autres pôles partent de lui. */
+const hubOf = poles => poles.findIndex(g => g.po.id === state.hub);
+function layoutRound(poles, add, links){
+  const s = state;
+  const S = add("S", schoolNode());
+  const groups = poles.map(({po,leads,agents}) => {
+    const B = add("B:"+po.id, bubble(po,leads,false), s.cardW);
+    let F = null, A = [];
+    if(agents.length){
+      if(s.agentLinks === "frame"){
+        const cols = Math.ceil(agents.length / s.perRound);
+        F = add("F:"+po.id, frame(po,agents,cols,false), cols*s.cardW + (cols-1)*s.gap + 2*s.pad + 2*s.border);
+      } else A = agents.map(p => add("A:"+p.id, agentCard(po,p,false), s.cardW));
+    }
+    return {po,B,F,A};
+  });
+  const hi = hubOf(poles), H = hi < 0 ? null : groups[hi];
+  // Centre de l'étoile : l'école, ou le pôle relais (l'école devient alors une branche, placée en haut).
+  const C = H ? H.B : S;
+  const ring = H ? [{po:H.po, B:S, F:null, A:[], school:true},
+                    ...(H.F || H.A.length ? [{po:H.po, B:null, F:H.F, A:H.A}] : []),
+                    ...groups.filter(g => g !== H)] : groups;
+  C.x = -C.w/2; C.y = -C.h/2;
+  const n = ring.length, a0 = H ? s.angle + 90 : s.angle;
+  const place = (g, i, extra) => {
+    const th = (a0 + i*360/n) * Math.PI/180;
+    const u = {x:Math.cos(th), y:Math.sin(th)};
+    if(Math.abs(u.x) < 1e-9) u.x = 0;
+    if(Math.abs(u.y) < 1e-9) u.y = 0;
+    g.axis = Math.abs(u.x) >= Math.abs(u.y) - 1e-9 ? "h" : "v";
+    let bc = {x:0, y:0}, out;
+    if(g.B){
+      const eB = edge(g.B.w, g.B.h, u), d = edge(C.w, C.h, u) + len1(g.po) + extra + eB;
+      bc = {x:u.x*d, y:u.y*d};
+      g.B.x = bc.x - g.B.w/2; g.B.y = bc.y - g.B.h/2;
+      out = eB + len2(g.po);
+    } else out = edge(C.w, C.h, u) + len2(g.po) + extra;   // agents du pôle relais, autour de lui
+    if(g.F){
+      const e = edge(g.F.w, g.F.h, u);
+      g.F.x = bc.x + u.x*(out+e) - g.F.w/2; g.F.y = bc.y + u.y*(out+e) - g.F.h/2;
+    } else if(g.A.length) placeBlock(g.A, bc, u, out, g.axis);
+  };
+  const parts = g => [...(g.B ? [g.B] : []), ...(g.F ? [g.F] : g.A)];
+  let extra = 0;
+  for(let it = 0; it < 400; it++){
+    ring.forEach((g,i) => place(g,i,extra));
+    const R = ring.map(g => union(parts(g)));
+    let bad = false;
+    for(let i = 0; i < R.length && !bad; i++){
+      for(let j = i+1; j < R.length; j++) if(hit(R[i],R[j],s.poleGap/2)){ bad = true; break; }
+      for(const r of (ring[i].F ? [ring[i].F] : ring[i].A)) if(hit(r,C,8)){ bad = true; break; }
+    }
+    if(!bad) break;
+    extra += 8;
+  }
+  for(const g of ring){
+    const from = g.B && g.B !== S ? g.B : C;
+    if(g.school) links.push({kind:"conn", a:"S", b:C.id, axis:g.axis, group:[C.id], color:g.po.color});
+    else if(g.B) links.push({kind:"conn", a:C.id, b:g.B.id, axis:g.axis, group:[g.B.id], color:g.po.color});
+    if(g.F) links.push({kind:"conn", a:from.id, b:g.F.id, axis:g.axis, group:[g.F.id], color:g.po.color});
+    const ids = g.A.map(a => a.id);
+    for(const a of g.A) links.push({kind:"conn", a:from.id, b:a.id, axis:g.axis, group:ids, color:g.po.color});
+  }
+}
+
+function placeBlock(A, bc, u, out, axis){
+  const k = state.perRound, gap = state.gap, chunks = [];
+  for(let i = 0; i < A.length; i += k) chunks.push(A.slice(i,i+k));
+  if(axis === "h"){
+    const cw = Math.max(...A.map(a => a.w));
+    const hs = chunks.map(c => c.reduce((t,a) => t+a.h, 0) + gap*(c.length-1));
+    const bw = chunks.length*cw + gap*(chunks.length-1), bh = Math.max(...hs);
+    const e = edge(bw,bh,u), cx = bc.x + u.x*(out+e), cy = bc.y + u.y*(out+e), dir = u.x < 0 ? -1 : 1;
+    chunks.forEach((c,j) => {
+      const col = cx - dir*bw/2 + dir*(j*(cw+gap) + cw/2);
+      let y = cy - hs[j]/2;
+      for(const a of c){ a.x = col - a.w/2; a.y = y; y += a.h + gap; }
+    });
+  } else {
+    const ws = chunks.map(c => c.reduce((t,a) => t+a.w, 0) + gap*(c.length-1));
+    const rh = chunks.map(c => Math.max(...c.map(a => a.h)));
+    const bw = Math.max(...ws), bh = rh.reduce((t,h) => t+h, 0) + gap*(chunks.length-1);
+    const e = edge(bw,bh,u), cx = bc.x + u.x*(out+e), cy = bc.y + u.y*(out+e), dir = u.y < 0 ? -1 : 1;
+    let pos = cy - dir*bh/2;
+    chunks.forEach((c,j) => {
+      const top = dir > 0 ? pos : pos - rh[j];
+      let x = cx - ws[j]/2;
+      for(const a of c){ a.x = x; a.y = top + (rh[j]-a.h)/2; x += a.w + gap; }
+      pos += dir*(rh[j] + gap);
+    });
+  }
+}
+
+/* Planning : un tableau par pôle (une ligne par personne, une colonne par jour), répartis en colonnes sur la page. */
+function planTable(po, people, label, W = state.planDayW, rowH = state.planRow){
+  const s = state, [a, b, R] = dayRange();
+  const t = paint(el("div",{className:"card plan"}), po.color);
+  // Graduation : un pas de 1, 2, 3, 4 ou 6 h, assez large pour que les heures ne se chevauchent pas.
+  const hours = R / 60, fsAx = Math.max(9, s.fsRole * .75);
+  const step = [1, 2, 3, 4, 6, 8, 12].find(k => k * W / hours >= fsAx * 2.6) || 24;
+  t.style.setProperty("--gs", (step * 60 / R * 100) + "%");
+  t.style.setProperty("--fax", fsAx + "px");
+  // Texte d'une barre : complet s'il tient, sinon court, sinon à côté de la barre, sinon rien (heure en info-bulle).
+  const fsBar = s.fsRole * .92, fits = (txt, px) => txt.length * fsBar * .58 + 8 <= px;
+  const sh = m => Math.floor(m / 60) + (m % 60 ? "h" + String(m % 60).padStart(2, "0") : "");
+  t.style.gridTemplateColumns = "minmax(120px,max-content) repeat(5," + W + "px)";
+  t.style.setProperty("--prow", rowH + "px");
+  t.append(el("div",{className:"ph pole"}, el("span",{textContent:po.name || "Pôle"}), label ? el("small",{textContent:label}) : null), ...DAYS.map(d => el("div",{className:"ph",textContent:W < 90 ? DAY3[DAYS.indexOf(d)] : d})));
+  for(const p of people){
+    const pct = p.sched && p.sched.pct, off = !!(p.sched && p.sched.off);
+    t.append(el("div",{className:"pw"}, el("div",{className:"name",textContent:named(p) ? p.name : "Prénom Nom"}),
+      (p.role || pct || off) && el("div",{className:"sub",textContent:[p.role, pct, off && "ne travaille pas"].filter(Boolean).join(" · ")})));
+    const has = hasSched(p);
+    for(let i = 0; i < 5; i++){
+      const d = has ? p.sched.days[i] : null, c = el("div",{className:"pc"});
+      if(d){
+        const full = hmShort(d[0]) + "–" + hmShort(d[1]), short = sh(d[0]) + "–" + sh(d[1]);
+        const l = Math.max(0, (d[0] - a) / R * 100), r = Math.max(0, (b - d[1]) / R * 100), bw = (100 - l - r) / 100 * W;
+        const bar = el("div",{className:"pb",title:hm(d[0]) + " – " + hm(d[1])});
+        bar.style.left = l + "%"; bar.style.right = r + "%";
+        c.append(bar);
+        if(fits(full, bw)) bar.textContent = full;
+        else if(fits(short, bw)) bar.textContent = short;
+        else {
+          const out = el("span",{className:"pbo",textContent:short});
+          if(fits(short, r / 100 * W)) out.style.left = "calc(" + (100 - r) + "% + 2px)";
+          else if(fits(short, l / 100 * W)) out.style.right = "calc(" + (100 - l) + "% + 2px)";
+          else { out.classList.add("chip"); out.style.left = (l + (100 - l - r) / 2) + "%"; }
+          c.append(out);
+        }
+      } else c.append(el("span",{className:"pna",textContent:has || off ? "—" : ""}));
+      t.append(c);
+    }
+  }
+  // Heures sous chaque jour : à chaque pas, la première calée à gauche, la dernière à droite, toujours la fin de la plage.
+  const aH = a / 60, bH = b / 60, ticks = [];
+  for(let h = aH; h < bH; h += step) ticks.push(h);
+  // La dernière heure est calée à droite : on retire l'avant-dernière si elle n'a pas la place de s'écrire entre les deux.
+  const pxH = W / hours, need = fsAx * .62 * 3 * 1.5 + 6 + (s.radius || 0) * .12;
+  while(ticks.length > 2 && (ticks[1] - ticks[0]) * pxH < need) ticks.splice(1, 1);
+  while(ticks.length > 1 && (bH - ticks[ticks.length - 1]) * pxH < need) ticks.pop();
+  ticks.push(bH);
+  t.append(el("div",{className:"pax0"}), ...DAYS.map(() => el("div",{className:"pax"}, ...ticks.map((h, k) => {
+    const sp = el("span",{className:k === 0 ? "first" : k === ticks.length - 1 ? "last" : "",textContent:h + "h"});
+    if(k > 0 && k < ticks.length - 1) sp.style.left = ((h - aH) / (bH - aH) * 100) + "%";
+    return sp;
+  }))));
+  return t;
+}
+function layoutPlanning(poles, add){
+  const s = state, [W, H] = SIZES[s.paper];
+  // Côte à côte : pour chaque pôle, le tableau de la période affichée puis celui de la période comparée, avec les mêmes lignes.
+  const cmp = cmpTarget(), other = (p, po) => asPeriod(p.src || p, cmp, po);
+  const shown = po => p => s.planAll || hasSched(p) || (cmp !== null && hasSched(other(p, po)));
+  const list = poles.map(g => ({po:g.po, people:[...g.leads, ...g.agents].filter(shown(g.po))})).filter(g => g.people.length);
+  if(!list.length){ add("S", el("div",{className:"plan-empty",textContent:"Aucun horaire saisi pour l'instant : ouvre une personne dans l'onglet Personnes et clique sur 🕒."})); return; }
+  const label = cmp !== null || s.period ? periodName(s.period) : "", pairGap = Math.max(10, s.gap);
+  const gap = Math.max(12, s.poleGap / 2), zw = $("#zone").clientWidth || W, zh = $("#zone").clientHeight || H;
+  const tables = (dw, rh) => list.map(g => [planTable(g.po, g.people, label, dw, rh),
+    cmp === null ? null : planTable(g.po, g.people.map(p => other(p, g.po)), periodName(cmp), dw, rh)].filter(Boolean));
+  // Mesure hors page à la taille de base.
+  const measure = (dw, rh) => tables(dw, rh).map((parts, i) => {
+    const sz = parts.map(t => { t.style.position = "absolute"; t.style.visibility = "hidden"; $("#content").append(t); const r = {w:t.offsetWidth, h:t.offsetHeight}; t.remove(); return r; });
+    return {i, parts:sz, w:sz.reduce((x, q) => x + q.w, 0) + pairGap*(sz.length - 1), h:Math.max(...sz.map(q => q.h)), rows:list[i].people.length};
+  });
+  const pack = (units, ncol) => {
+    const cols = Array.from({length:ncol}, () => ({y:0, w:0, items:[]}));
+    for(const n of units){ const c = cols.reduce((m, c) => c.y < m.y ? c : m); c.items.push(n); c.y += n.h + gap; c.w = Math.max(c.w, n.w); }
+    return {cols, w:cols.reduce((t, c) => t + c.w, 0) + s.poleGap*(ncol - 1), h:Math.max(...cols.map(c => c.y - gap))};
+  };
+  // On essaie 1, 2 ou 3 colonnes de tableaux et on garde celle qui s'affiche le plus grand sur la page.
+  const base = measure(s.planDayW, s.planRow);
+  let best = null;
+  for(let ncol = 1; ncol <= Math.min(3, base.length); ncol++){
+    const p = pack(base, ncol), k = Math.min(1.4, zw / p.w, zh / p.h);
+    if(!best || k > best.k + 1e-6) best = {k, ncol, p};
+  }
+  // Remplir la page : la place libre en largeur élargit les jours, la place libre en hauteur agrandit les lignes.
+  let dw = s.planDayW, rh = s.planRow;
+  if(s.planFill){
+    const tw = zw / best.k * .97, th = zh / best.k * .97, P = best.p;
+    const days = P.cols.reduce((t, c) => t + 5 * Math.max(...c.items.map(n => n.parts.length)), 0);
+    if(tw > P.w) dw = Math.min(420, dw + (tw - P.w) / days);
+    const rows = Math.max(...P.cols.map(c => c.items.reduce((t, n) => t + n.rows, 0)));
+    if(th > P.h && rows) rh = Math.min(Math.max(s.planRow, 72), rh + (th - P.h) / rows);
+  }
+  const els = tables(dw, rh);
+  const units = els.map((parts, i) => {
+    const ns = parts.map((t, j) => add((j ? "Q:" : "P:") + list[i].po.id, t));
+    return {parts:ns, w:ns.reduce((x, q) => x + q.w, 0) + pairGap*(ns.length - 1), h:Math.max(...ns.map(q => q.h))};
+  });
+  let x = 0;
+  for(const c of pack(units, best.ncol).cols){
+    let y = 0;
+    for(const n of c.items){ let px = x; for(const q of n.parts){ q.x = px; q.y = y; px += q.w + pairGap; } y += n.h + gap; }
+    x += c.w + s.poleGap;
+  }
+}
+
+function layoutColumns(poles, add, links, tiles){
+  const s = state, per = tiles ? s.perPhotos : s.perColumns;
+  const itemW = tiles ? tileW() + 2*s.pad + 2*s.border : s.cardW;
+  const indent = s.agentLinks === "each" ? INDENT : 0;
+  const S = add("S", schoolNode());
+  // Une colonne : bulle du pôle en haut (à y0), agents dessous. Renvoie le groupe et sa largeur.
+  const column = ({po,leads,agents}, x, y0) => {
+    const m = agents.length, cols = Math.max(1, Math.min(per, m)), blockW = cols*itemW + (cols-1)*s.gap;
+    let F = null, A = [], bw;
+    if(m && s.agentLinks === "frame"){
+      F = add("F:"+po.id, frame(po,agents,cols,tiles), blockW + 2*s.pad + 2*s.border);
+      bw = Math.max(F.w, itemW);
+    } else {
+      bw = indent + blockW;
+      A = agents.map(p => add("A:"+p.id, agentCard(po,p,tiles), itemW));
+    }
+    const B = add("B:"+po.id, bubble(po,leads,tiles), bw);
+    B.x = x; B.y = y0;
+    const top0 = B.y + B.h + len2(po);
+    let y = top0;
+    if(F){ F.x = x + (bw-F.w)/2; F.y = top0; y = F.y + F.h; }
+    for(let r = 0; r*cols < A.length; r++){
+      const row = A.slice(r*cols, (r+1)*cols);
+      row.forEach((a,c) => { a.x = x + indent + c*(itemW+s.gap); a.y = y; a.row = r; });
+      y += Math.max(...row.map(a => a.h)) + s.gap;
+    }
+    return {po,B,F,A,cols,bw,bottom:Math.max(B.y + B.h, y - (A.length ? s.gap : 0))};
+  };
+  const hi = hubOf(poles);
+  // Pôle relais : sous l'école, au-dessus des autres colonnes.
+  const H = hi < 0 ? null : column(poles[hi], 0, S.h + len1(poles[hi].po));
+  const base = H ? H.bottom : S.h;
+  const groups = [];
+  let x = 0;
+  for(const g of poles.filter((g,i) => i !== hi)){
+    const c = column(g, x, base + len1(g.po));
+    groups.push(c);
+    x += c.bw + s.poleGap;
+  }
+  const total = Math.max(S.w, H ? H.bw : 0, x - s.poleGap);
+  S.x = total/2 - S.w/2; S.y = 0;
+  if(H){
+    const dx = total/2 - H.bw/2;
+    for(const nd of [H.B, ...(H.F ? [H.F] : []), ...H.A]) nd.x += dx;
+  }
+  const bubbles = groups.map(g => g.B.id);
+  const agentLinksOf = g => {
+    if(g.F) links.push({kind:"conn", a:g.B.id, b:g.F.id, axis:"v", group:[g.F.id], color:g.po.color});
+    const ids = g.A.map(a => a.id);
+    for(const a of g.A) links.push({kind:"tree", a:g.B.id, b:a.id, row:a.row, list:g.cols === 1, group:ids, color:g.po.color});
+  };
+  if(H){ links.push({kind:"conn", a:"S", b:H.B.id, axis:"v", group:[H.B.id], color:H.po.color}); agentLinksOf(H); }
+  for(const g of groups){
+    links.push({kind:"conn", a:H ? H.B.id : "S", b:g.B.id, axis:"v", group:bubbles, color:g.po.color});
+    agentLinksOf(g);
+  }
+}
+
+function poly(pts, r){
+  let d = "M" + pts[0].x + " " + pts[0].y;
+  for(let i = 1; i < pts.length-1; i++){
+    const a = pts[i-1], b = pts[i], c = pts[i+1];
+    const l1 = Math.hypot(b.x-a.x, b.y-a.y), l2 = Math.hypot(c.x-b.x, c.y-b.y);
+    const rr = Math.min(r, l1/2, l2/2);
+    if(rr < .5){ d += "L" + b.x + " " + b.y; continue; }
+    const p1 = {x:b.x+(a.x-b.x)*rr/l1, y:b.y+(a.y-b.y)*rr/l1}, p2 = {x:b.x+(c.x-b.x)*rr/l2, y:b.y+(c.y-b.y)*rr/l2};
+    d += "L" + p1.x + " " + p1.y + "Q" + b.x + " " + b.y + " " + p2.x + " " + p2.y;
+  }
+  const z = pts[pts.length-1];
+  return d + "L" + z.x + " " + z.y;
+}
+function connPath(L, a, b, nodes){
+  const p = center(a), q = center(b), st = state.lnStyle;
+  if(st === "straight") return "M" + p.x + " " + p.y + "L" + q.x + " " + q.y;
+  const G = union(L.group.map(id => nodes.get(id)).filter(Boolean));
+  let mid;
+  if(L.axis === "h"){
+    const sg = G.x + G.w/2 >= p.x ? 1 : -1;
+    mid = ((sg > 0 ? a.x+a.w : a.x) + (sg > 0 ? G.x : G.x+G.w)) / 2;
+  } else {
+    const sg = G.y + G.h/2 >= p.y ? 1 : -1;
+    mid = ((sg > 0 ? a.y+a.h : a.y) + (sg > 0 ? G.y : G.y+G.h)) / 2;
+  }
+  if(st === "curve") return L.axis === "h"
+    ? "M"+p.x+" "+p.y+"C"+mid+" "+p.y+" "+mid+" "+q.y+" "+q.x+" "+q.y
+    : "M"+p.x+" "+p.y+"C"+p.x+" "+mid+" "+q.x+" "+mid+" "+q.x+" "+q.y;
+  const pts = L.axis === "h" ? [p,{x:mid,y:p.y},{x:mid,y:q.y},q] : [p,{x:p.x,y:mid},{x:q.x,y:mid},q];
+  return poly(pts, st === "rounded" ? 14 : 0);
+}
+function treePath(L, a, b, nodes){
+  const r = {straight:0, elbow:0, rounded:10, curve:16}[state.lnStyle];
+  const spine = a.x + INDENT/2, start = {x:spine, y:a.y + a.h/2}, q = center(b);
+  if(L.list) return poly([start, {x:spine, y:q.y}, q], r);
+  const row = L.group.map(id => nodes.get(id)).filter(n => n && n.row === L.row);
+  const top = Math.min(...row.map(n => n.y));
+  const bus = L.row === 0 ? (a.y + a.h + top)/2 : top - Math.max(state.gap/2, state.lnWidth);
+  return poly([start, {x:spine, y:bus}, {x:q.x, y:bus}, q], r);
+}
+function drawLinks(){
+  if(!view) return;
+  const NS = "http://www.w3.org/2000/svg", w = state.lnWidth;
+  const g = document.createElementNS(NS,"g");
+  g.setAttribute("transform","translate(" + (-view.ox) + " " + (-view.oy) + ")");
+  for(const L of view.links){
+    const a = view.nodes.get(L.a), b = view.nodes.get(L.b);
+    if(!a || !b) continue;
+    const p = document.createElementNS(NS,"path");
+    const color = state.lnColorMode === "pole" ? L.color : state.lnColorMode === "gray" ? "#9ca3af" : state.lnColor;
+    const at = {d:L.kind === "tree" ? treePath(L,a,b,view.nodes) : connPath(L,a,b,view.nodes), fill:"none", stroke:color, "stroke-width":w, "stroke-linecap":"round", "stroke-linejoin":"round"};
+    if(state.lnDash === "dash") at["stroke-dasharray"] = (w*3) + " " + (w*2.5);
+    if(state.lnDash === "dot") at["stroke-dasharray"] = "0 " + (w*2.2);
+    for(const k in at) p.setAttribute(k, at[k]);
+    g.append(p);
+  }
+  view.svg.replaceChildren(g);
+}
+
+function render(printing){
+  const s = state, [W,H] = SIZES[s.paper], page = $("#page");
+  page.className = "fill-" + s.fill;
+  page.style.width = W + "px"; page.style.height = (H-2) + "px";
+  page.style.background = s.bg; page.style.fontFamily = s.font; page.style.padding = s.pageMargin + "px";
+  const set = (k,v) => page.style.setProperty(k,v);
+  set("--radius", s.radius+"px"); set("--bw", s.border+"px"); set("--pad", s.pad+"px"); set("--gap", s.gap+"px");
+  set("--fsTitle", s.fsTitle+"px"); set("--fsSchool", s.fsSchool+"px"); set("--fsPole", s.fsPole+"px"); set("--fsName", s.fsName+"px"); set("--fsRole", s.fsRole+"px");
+  set("--ph", s.phSize+"px"); set("--phr", {circle:"50%", rounded:"22%", square:"0"}[s.phShape]); set("--tileW", tileW()+"px");
+  const [r,g,b] = rgb(s.shColor);
+  set("--shadow", s.shOn ? s.shX+"px "+s.shY+"px "+s.shBlur+"px "+s.shSpread+"px rgba("+r+","+g+","+b+","+(s.shOpacity/100)+")" : "none");
+  const bgi = $("#bgimg");
+  bgi.style.backgroundImage = s.bgImg && photos[s.bgImg] ? 'url("' + photos[s.bgImg] + '")' : "none";
+  bgi.style.backgroundSize = s.bgFit === "repeat" ? "auto" : s.bgFit;
+  bgi.style.backgroundRepeat = s.bgFit === "repeat" ? "repeat" : "no-repeat";
+  bgi.style.opacity = s.bgOpacity / 100;
+  $("#paper").textContent = "@page{size:" + s.paper + ";margin:0}";
+  set("--text", s.textColor); set("--wtx", s.weekTextSize / 100); set("--plogo", s.pageLogoSize + "px"); set("--plogox", s.pageLogoX + "px"); set("--plogoy", s.pageLogoY + "px"); $("#page header").classList.toggle("logo-right", s.pageLogoSide !== "left");
+  if(s.poleText === "auto") page.style.removeProperty("--poleTxt"); else set("--poleTxt", s.poleText === "white" ? "#ffffff" : s.textColor);
+  $("#page header .hlogo").replaceChildren(...(s.pageLogo && photos[s.pageLogo] ? [el("img",{src:photos[s.pageLogo],alt:""})] : []));
+  $("#page header h2").textContent = s.title;
+  const cmp0 = s.layout === "planning" ? cmpTarget() : null;
+  const ptag = cmp0 !== null ? periodName(s.period) + " ⇄ " + periodName(cmp0) : s.period ? periodName(s.period) : "";
+  $("#page header p").textContent = [s.subtitle, ptag].filter(Boolean).join(" · ");
+  $("#page footer").textContent = s.note;
+
+  const zone = $("#zone"), box = $("#content");
+  box.replaceChildren(); box.style.cssText = "width:5000px;height:5000px";
+  const zw = zone.clientWidth, zh = zone.clientHeight;
+  const keep = p => !printing || named(p) || !!p.photo;
+  const poles = s.poles.map(po => { const vp = p => asPeriod(p, s.period, po);
+    return {po, leads:po.leads.filter(keep).map(vp), agents:sortAgents(po.agents.filter(keep)).map(vp)}; });
+  RANGE = computeRange(poles);
+  const nodes = new Map(), links = [];
+  const add = (id, e, width) => {
+    e.classList.add("node"); e.dataset.id = id;
+    if(width) e.style.width = width + "px";
+    box.append(e);
+    const n = {id, el:e, w:e.offsetWidth, h:e.offsetHeight, x:0, y:0};
+    nodes.set(id, n);
+    return n;
+  };
+  if(s.layout === "planning") layoutPlanning(poles, add);
+  else if(s.layout === "round") layoutRound(poles, add, links);
+  else layoutColumns(poles, add, links, s.layout === "photos");
+
+  const offs = s.offsets[s.layout] || {};
+  for(const n of nodes.values()){
+    n.bx = n.x; n.by = n.y;
+    const o = offs[n.id];
+    if(o){ n.x += o.x; n.y += o.y; }
+  }
+  // Marge autour du dessin : assez large pour que l'ombre des cases ne soit jamais coupée au bord.
+  const shReach = s.shOn ? Math.max(Math.abs(s.shX), Math.abs(s.shY)) + s.shBlur + Math.max(0, s.shSpread) : 0;
+  const m = 6 + Math.ceil(shReach);
+  const U = union([...nodes.values()]), ox = U.x - m, oy = U.y - m, bw = U.w + 2*m, bh = U.h + 2*m;
+  const svg = document.createElementNS("http://www.w3.org/2000/svg","svg");
+  svg.setAttribute("width", bw); svg.setAttribute("height", bh);
+  box.prepend(svg);
+  for(const n of nodes.values()){ n.el.style.left = (n.x-ox) + "px"; n.el.style.top = (n.y-oy) + "px"; }
+  view = {nodes, links, ox, oy, svg, scale:1};
+  drawLinks();
+  const scale = Math.min(1.4, zw/bw, zh/bh);
+  view.scale = scale;
+  box.style.width = bw + "px"; box.style.height = bh + "px";
+  box.style.transform = "scale(" + scale + ")";
+  box.style.left = Math.max(0, (zw - bw*scale)/2) + "px";
+  box.style.top = Math.max(0, (zh - bh*scale)/2) + "px";
+  $("#warn").textContent = scale < .55 ? "Le texte devient petit : raccourcis les traits, passe en A3 ou change de présentation." : "";
+  zoom();
+}
+
+function zoom(){
+  const [W,H] = SIZES[state.paper], pv = $("#preview");
+  zoomZ = Math.max(.2, Math.min(1, (pv.clientWidth-48)/W, (pv.clientHeight-60)/H));
+  $("#page").style.transform = "scale(" + zoomZ + ")";
+  $("#holder").style.width = W*zoomZ + "px";
+  $("#holder").style.height = H*zoomZ + "px";
+}
+
+$("#content").addEventListener("pointerdown", e => {
+  const ne = e.target.closest(".node");
+  if(!ne || !view || e.button !== 0) return;
+  e.preventDefault();
+  const n = view.nodes.get(ne.dataset.id), k = zoomZ * view.scale;
+  const sx = e.clientX, sy = e.clientY, x0 = n.x, y0 = n.y;
+  let moved = false;
+  ne.setPointerCapture(e.pointerId);
+  ne.classList.add("drag");
+  const mv = ev => {
+    const dx = (ev.clientX-sx)/k, dy = (ev.clientY-sy)/k;
+    if(Math.abs(dx) + Math.abs(dy) > 1) moved = true;
+    n.x = x0 + dx; n.y = y0 + dy;
+    ne.style.left = (n.x-view.ox) + "px"; ne.style.top = (n.y-view.oy) + "px";
+    drawLinks();
+  };
+  const up = () => {
+    ne.removeEventListener("pointermove", mv); ne.removeEventListener("pointerup", up); ne.removeEventListener("pointercancel", up);
+    ne.classList.remove("drag");
+    if(moved){
+      state.offsets[state.layout][n.id] = {x:Math.round(n.x-n.bx), y:Math.round(n.y-n.by)};
+      changed();
+    }
+  };
+  ne.addEventListener("pointermove", mv); ne.addEventListener("pointerup", up); ne.addEventListener("pointercancel", up);
+});
+function resetPositions(){ state.offsets[state.layout] = {}; changed(); }
+
+let hist = [], hi = -1, rTimer, hTimer;
+function snapshot(){
+  clearTimeout(hTimer);
+  const j = JSON.stringify(state);
+  if(j !== hist[hi]){
+    hist = hist.slice(0, hi+1); hist.push(j);
+    if(hist.length > 100) hist.shift();
+    hi = hist.length - 1;
+  }
+  $("#undo").disabled = hi <= 0;
+  $("#redo").disabled = hi >= hist.length - 1;
+}
+function restore(){
+  state = JSON.parse(hist[hi]);
+  syncControls(); buildEditor(); render(false);
+  $("#undo").disabled = hi <= 0;
+  $("#redo").disabled = hi >= hist.length - 1;
+}
+function undo(){ snapshot(); if(hi > 0){ hi--; restore(); touched(); } }
+function redo(){ snapshot(); if(hi < hist.length-1){ hi++; restore(); touched(); } }
+/* Passer de l'organigramme au planning des horaires, et revenir à la présentation d'avant. */
+let lastLayout = "round";
+function togglePlanning(){
+  if(state.layout === "planning") state.layout = lastLayout === "planning" ? "round" : lastLayout;
+  else { lastLayout = state.layout; state.layout = "planning"; }
+  syncControls(); changed();
+}
+function changed(){
+  touched();
+  clearTimeout(rTimer); rTimer = setTimeout(() => render(false), 60);
+  clearTimeout(hTimer); hTimer = setTimeout(snapshot, 450);
+}
+
+function trimCanvas(c){
+  const w = c.width, h = c.height, d = c.getContext("2d").getImageData(0, 0, w, h).data;
+  let x0 = w, y0 = h, x1 = -1, y1 = -1;
+  for(let y = 0; y < h; y++) for(let x = 0; x < w; x++){
+    const i = (y*w + x) * 4;
+    if(d[i+3] > 20 && (d[i] < 235 || d[i+1] < 235 || d[i+2] < 235)){ if(x < x0) x0 = x; if(x > x1) x1 = x; if(y < y0) y0 = y; if(y > y1) y1 = y; }
+  }
+  if(x1 < 0) return null;
+  x0 = Math.max(0, x0-4); y0 = Math.max(0, y0-4); x1 = Math.min(w-1, x1+4); y1 = Math.min(h-1, y1+4);
+  if(x0 === 0 && y0 === 0 && x1 === w-1 && y1 === h-1) return null;
+  const o = document.createElement("canvas");
+  o.width = x1-x0+1; o.height = y1-y0+1;
+  o.getContext("2d").drawImage(c, x0, y0, o.width, o.height, 0, 0, o.width, o.height);
+  return o;
+}
+function readImage(file, mode, done){
+  const square = mode === "photo";
+  const reader = new FileReader();
+  reader.onload = () => {
+    const img = new Image();
+    img.onload = () => {
+      let url;
+      try{
+        const c = document.createElement("canvas");
+        if(square){
+          const side = Math.min(img.width, img.height);
+          c.width = c.height = 240;
+          c.getContext("2d").drawImage(img, (img.width-side)/2, (img.height-side)/2, side, side, 0, 0, 240, 240);
+          url = c.toDataURL("image/jpeg", .85);
+        } else {
+          const f = Math.min(1, (mode === "bg" ? 2200 : 900)/Math.max(img.width, img.height));
+          c.width = Math.max(1, Math.round(img.width*f)); c.height = Math.max(1, Math.round(img.height*f));
+          const ctx = c.getContext("2d");
+          if(mode === "bg" && file.type !== "image/png"){ ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, c.width, c.height); }
+          ctx.drawImage(img, 0, 0, c.width, c.height);
+          const out = mode === "logo" ? trimCanvas(c) || c : c;
+          url = mode === "bg" && file.type !== "image/png" ? out.toDataURL("image/jpeg", .88) : out.toDataURL("image/png");
+        }
+      } catch(err){ url = square ? "" : reader.result; }
+      if(!url){ alert("Cette image ne peut pas être utilisée. Essaie un fichier JPG ou PNG."); return; }
+      const id = uid(); photos[id] = url; done(id);
+    };
+    img.onerror = () => alert("Cette image ne peut pas être lue (les photos HEIC d'iPhone ne sont pas reconnues). Essaie un fichier JPG ou PNG.");
+    img.src = reader.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function control(it){
+  if(it.t === "button") return el("div",{className:"toolbar"}, el("button",{type:"button",textContent:it.l,onclick:it.fn}));
+  if(it.t === "palette"){
+    const sel = el("select",{}, el("option",{value:"",textContent:"Choisir une palette…"}), ...Object.keys(PALETTES).map(k => el("option",{value:k,textContent:k})));
+    sel.onchange = () => {
+      const p = PALETTES[sel.value];
+      if(!p) return;
+      state.poles.forEach((po,i) => po.color = p[i % p.length]);
+      sel.value = ""; buildEditor(); changed();
+    };
+    return el("label",{className:"ctl"}, el("span",{className:"lab"}, el("span",{textContent:"Palette (couleurs des pôles)"})), sel);
+  }
+  if(it.t === "image"){
+    const file = el("input",{type:"file",accept:"image/*",hidden:true});
+    file.onchange = () => { const f = file.files[0]; if(f) readImage(f, it.mode, id => { state[it.k] = id; syncControls(); changed(); }); file.value = ""; };
+    const status = el("span",{className:"hint",style:"margin:0"});
+    const rm = el("button",{type:"button",className:"small danger",textContent:"Retirer",onclick:() => { state[it.k] = ""; syncControls(); changed(); }});
+    IMGUI.push({k:it.k, status, rm});
+    return el("div",{className:"ctl"}, el("span",{className:"lab"}, el("span",{textContent:it.l})), el("div",{className:"row"}, el("label",{className:"btn small"}, "Choisir une image", file), rm, status));
+  }
+  let input;
+  if(it.t === "select") input = el("select",{}, ...it.o.map(([v,t]) => el("option",{value:v,textContent:t})));
+  else if(it.t === "range") input = el("input",{type:"range",min:it.min,max:it.max,step:it.step});
+  else if(it.t === "color") input = el("input",{type:"color"});
+  else if(it.t === "check") input = el("input",{type:"checkbox"});
+  else if(it.t === "textarea") input = el("textarea",{rows:2});
+  else input = el("input",{type:"text"});
+  input.autocomplete = "off"; input.spellcheck = false; input.dataset.k = it.k;
+  const val = it.t === "range" ? el("span",{className:"val"}) : null;
+  const wrap = it.t === "check" ? el("label",{className:"ctl check"}, input, it.l)
+    : el("label",{className:"ctl"}, el("span",{className:"lab"}, el("span",{textContent:it.l}), val), input);
+  CTRLS.push({it, input, wrap, val});
+  input.addEventListener(it.t === "select" || it.t === "check" ? "change" : "input", () => {
+    state[it.k] = it.t === "range" ? Number(input.value) : it.t === "check" ? input.checked : input.value;
+    if(val){ val.textContent = state[it.k] + it.u; fillRange(input); }
+    refreshVisibility();
+    if(it.ed) buildEditor();
+    changed();
+  });
+  return wrap;
+}
+/* Onglet « Mise en page » : sections fermées au départ, dans l'ordre d'usage ; les réglages rares à part. */
+const PANEL_ORDER = ["Format", "Horaires", "Disposition et longueurs des traits", "École (centre)", "Titres et logo", "Textes et photos", "Cases et couleurs", "Traits"];
+const ADVANCED = ["Ombre", "Fond de page"];
+function buildPanel(){
+  const section = title => {
+    const [, , items] = SPEC.find(s => s[0] === title);
+    const d = el("details",{}, el("summary",{textContent:title}));
+    for(const it of items) d.append(control(it));
+    return d;
+  };
+  const rest = SPEC.map(s => s[0]).filter(t => !PANEL_ORDER.includes(t) && !ADVANCED.includes(t));
+  for(const t of [...PANEL_ORDER, ...rest]) $("#settings").append(section(t));
+  const adv = el("details",{className:"adv"}, el("summary",{textContent:"Réglages avancés (ombre, fond de page)"}));
+  for(const t of ADVANCED) adv.append(section(t));
+  $("#settings").append(adv);
+}
+function showTab(name){
+  for(const b of document.querySelectorAll(".tabs button")) b.setAttribute("aria-selected", String(b.dataset.tab === name));
+  $("#tab-people").hidden = name !== "people";
+  $("#tab-layout").hidden = name !== "layout";
+  $("#panel").scrollTop = 0;
+}
+for(const b of document.querySelectorAll(".tabs button")) b.onclick = () => showTab(b.dataset.tab);
+// Menu « Plus… » : se referme après un choix ou un clic ailleurs.
+document.addEventListener("click", e => {
+  const m = $(".more");
+  if(m.open && (!m.contains(e.target) || e.target.closest(".menu button"))) m.open = false;
+});
+function refreshVisibility(){
+  for(const c of CTRLS) c.wrap.style.display = c.it.show && !c.it.show(state) ? "none" : "";
+}
+function syncControls(){
+  for(const c of CTRLS){
+    if(c.it.t === "check") c.input.checked = state[c.it.k]; else c.input.value = state[c.it.k];
+    if(c.val){ c.val.textContent = state[c.it.k] + c.it.u; fillRange(c.input); }
+  }
+  for(const u of IMGUI){
+    u.rm.style.display = state[u.k] ? "" : "none";
+    u.status.textContent = state[u.k] ? "Image ajoutée" : "Aucune image";
+  }
+  refreshVisibility();
+}
+
+function field(label, obj, key){
+  const i = el("input",{type:"text",value:obj[key],placeholder:label,autocomplete:"off",spellcheck:false});
+  i.setAttribute("aria-label", label);
+  i.oninput = () => { obj[key] = i.value; changed(); };
+  return i;
+}
+const action = (text, title, fn) => el("button",{type:"button",className:"small" + (text.length <= 2 ? " icon" : "") + (text === "✕" ? " danger" : ""),textContent:text,title,onclick:fn});
+const rebuild = () => { buildEditor(); changed(); };
+function move(list, i, d){
+  const j = i + d;
+  if(j < 0 || j >= list.length) return;
+  [list[i], list[j]] = [list[j], list[i]];
+  rebuild();
+}
+/* Horaires d'une personne : l'horaire habituel s'applique aux 5 jours, puis on corrige les jours qui changent. */
+const openSched = new Set();
+/* Réglage d'une période de vacances, pour une personne ou pour tout un pôle. */
+function periodChoice(obj, pid, labels, fallback, pct, info, backLabel){
+  const cur = obj.per && obj.per[pid], mode = !cur ? "same" : cur.off ? "off" : "diff", name = periodName(pid);
+  const sel = el("select",{title:"Pendant « " + name + " »"});
+  sel.append(...["same","diff","off"].map((v, i) => el("option",{value:v,textContent:labels[i]})));
+  sel.value = mode;
+  sel.onchange = () => {
+    obj.per = obj.per || {};
+    if(sel.value === "same") delete obj.per[pid];
+    else if(sel.value === "off") obj.per[pid] = {off:true};
+    else obj.per[pid] = {days:copyDays(fallback && !fallback.off ? fallback.days : null), pct};
+    if(!Object.keys(obj.per).length) delete obj.per;
+    rebuild();
+  };
+  const head = [el("div",{className:"srow pmode"}, el("span",{textContent:"🗓 " + name}), sel)];
+  if(mode === "diff") return daysEditor(cur, head, backLabel, null, () => { delete obj.per[pid]; if(!Object.keys(obj.per).length) delete obj.per; }, !pct && pct !== "");
+  return el("div",{className:"sched"}, ...head, el("p",{className:"hint",textContent:mode === "off" ? info.off : info.same}));
+}
+function schedEditor(p, po){
+  const pid = state.period, m = modeOf(p);
+  if(pid){
+    const fb = effSched({...p, per:undefined}, po, pid);
+    return periodChoice(p, pid, ["Pas de changement pour cette période", "Horaire différent", "Ne travaille pas"], fb, personPct(p),
+      {off:"Sur cette période, la personne est notée « ne travaille pas ».",
+       same:!fb ? "Pas d'horaire sur cette période." : fb.off ? "Le pôle ne travaille pas sur cette période." : "Horaire : " + schedText(fb)},
+      "Annuler le changement");
+  }
+  const sel = el("select",{title:"D'où vient l'horaire de cette personne"});
+  sel.append(...[["pole","Horaire du pôle"],["own","Horaire personnel"],["none","Sans horaire"]].map(([v, t]) => el("option",{value:v,textContent:t})));
+  sel.value = m;
+  sel.onchange = () => {
+    if(sel.value === "own"){
+      if(!(p.sched && hasSched(p))) p.sched = {days:copyDays(poleHas(po) ? po.sched.days : null), pct:p.pct || ""};
+      else if(p.pct && !p.sched.pct) p.sched.pct = p.pct;
+    } else if(sel.value === "pole" && m === "own" && p.sched && p.sched.pct) p.pct = p.sched.pct;
+    p.mode = sel.value;
+    rebuild();
+  };
+  const head = [el("div",{className:"srow pmode"}, el("span",{textContent:"🕒 Horaire"}), sel)];
+  if(m === "own"){
+    const box = daysEditor(p.sched, head, "Revenir à l'horaire du pôle", null, () => { if(p.sched.pct) p.pct = p.sched.pct; p.mode = "pole"; });
+    box.lastChild.append(action("Utiliser pour tout le pôle","Cet horaire devient l'horaire du pôle, suivi par tous ceux qui n'ont pas d'horaire personnel",() => {
+      if(poleHas(po) && !confirm("Remplacer l'horaire du pôle « " + (po.name || "sans nom") + " » par celui-ci ?")) return;
+      po.sched = {days:copyDays(p.sched.days), pct:""};
+      if(p.sched.pct) p.pct = p.sched.pct;
+      p.mode = "pole"; rebuild();
+    }));
+    return box;
+  }
+  const box = el("div",{className:"sched"}, ...head);
+  if(m === "none"){ box.append(el("p",{className:"hint",textContent:"Aucun horaire n'est affiché pour cette personne."})); return box; }
+  box.append(el("p",{className:"hint",textContent:poleHas(po) ? "Horaire du pôle : " + schedText(po.sched) : "Le pôle n'a pas encore d'horaire : règle-le dans « Horaire du pôle », en haut du pôle."}));
+  const pct = el("input",{type:"text",value:p.pct || "",placeholder:"ex. 80 %",autocomplete:"off"});
+  pct.oninput = () => { p.pct = pct.value.slice(0, 12); if(!p.pct) delete p.pct; changed(); };
+  box.append(el("div",{className:"srow base"}, el("span",{textContent:"Temps de travail"}), pct, el("span")));
+  return box;
+}
+function daysEditor(sc, head, clearLabel, ask, clear, noPct){
+  const first = sc.days.find(Boolean) || [8*60, 16*60 + 30];
+  const time = v => el("input",{type:"time",value:toTime(v),step:300});
+  const bs = time(first[0]), be = time(first[1]);
+  const box = el("div",{className:"sched"}, ...head,
+    el("div",{className:"srow base"}, el("span",{textContent:"Horaire habituel"}), bs, be),
+    el("div",{className:"row"}, action("Appliquer aux 5 jours","Met cet horaire du lundi au vendredi",() => {
+      const a = toMin(bs.value), b = toMin(be.value);
+      if(a === null || b === null || a >= b){ alert("L'heure de fin doit être après l'heure de début."); return; }
+      sc.days = [0,1,2,3,4].map(() => [a, b]); rebuild();
+    })));
+  sc.days.forEach((d, i) => {
+    const on = el("input",{type:"checkbox",checked:!!d,title:"Travaillé ce jour-là"});
+    const s1 = time(d ? d[0] : first[0]), e1 = time(d ? d[1] : first[1]);
+    s1.disabled = e1.disabled = !d;
+    const row = el("label",{className:"srow" + (d ? "" : " off")}, on, el("span",{textContent:DAYS[i]}), s1, e1);
+    const upd = () => {
+      if(!on.checked){ sc.days[i] = null; }
+      else {
+        const a = toMin(s1.value), b = toMin(e1.value);
+        if(a === null || b === null || a >= b) return;
+        sc.days[i] = [a, b];
+      }
+      s1.disabled = e1.disabled = !on.checked; row.classList.toggle("off", !on.checked);
+      changed();
+    };
+    on.onchange = upd; s1.onchange = upd; e1.onchange = upd;
+    box.append(row);
+  });
+  const pct = el("input",{type:"text",value:sc.pct,placeholder:"ex. 80 %",autocomplete:"off"});
+  pct.oninput = () => { sc.pct = pct.value.slice(0, 12); changed(); };
+  if(!noPct) box.append(el("div",{className:"srow base"}, el("span",{textContent:"Temps de travail"}), pct, el("span")));
+  box.append(el("div",{className:"row wrap"}, action(clearLabel,"",() => { if(!ask || confirm(ask)){ clear(); rebuild(); } })));
+  return box;
+}
+/* Une personne sur deux lignes : [photo] nom · rôle / classe-jours · ↑ ↓ ✕ */
+function personEditor(p, list, j, movable, po){
+  const file = el("input",{type:"file",accept:"image/*",hidden:true});
+  file.onchange = () => { const f = file.files[0]; if(f) readImage(f, "photo", id => { p.photo = id; rebuild(); }); file.value = ""; };
+  const pic = p.photo && photos[p.photo];
+  const thumb = el("label",{className:"thumb" + (pic ? " has" : ""),title:pic ? "Changer la photo" : "Ajouter une photo"},
+    pic ? el("img",{src:photos[p.photo],alt:""}) : "📷", file);
+  const f = (label, key, cls) => { const i = field(label, p, key); i.className = cls; return i; };
+  const pid = state.period, m = modeOf(p), v = asPeriod(p, pid, po), off = !!(v.sched && v.sched.off), sc = hasSched(v), open = openSched.has(p.id);
+  // « Suit » = rien de propre à cette personne : bandeau en pointillés. Une exception (horaire perso, changement) : bandeau plein.
+  const mine = pid ? !!(p.per && p.per[pid]) : m === "own";
+  const from = pid ? (mine ? "" : po.per && po.per[pid] ? "Comme le pôle : " : "Comme en période scolaire : ") : m === "own" ? "Horaire personnel : " : "Horaire du pôle : ";
+  const sumText = off ? "Ne travaille pas pendant « " + periodName(pid) + " »"
+    : sc ? from + schedText(v.sched) + (v.sched.pct ? " · " + v.sched.pct : "")
+    : m === "none" && poleHas(po) ? "Sans horaire" : "";
+  const same = !mine;
+  const toggle = () => { if(openSched.has(p.id)) openSched.delete(p.id); else openSched.add(p.id); rebuild(); };
+  return el("div",{className:"person-edit" + (sc ? " hassched" : "")},
+    el("div",{className:"row"}, thumb, f("Prénom Nom","name","pn"), f("Rôle","role","pr")),
+    el("div",{className:"row"}, f("Classe, jours…","info","pi"),
+      (() => { const b = action("🕒", sc ? "Horaires saisis : cliquer pour les modifier" : "Ajouter des horaires", toggle);
+        b.classList.add("clk"); if(sc || off) b.classList.add("has"); if(open) b.classList.add("on"); return b; })(),
+      pic ? action("⊘","Retirer la photo",() => { p.photo = ""; rebuild(); }) : null,
+      movable && action("↑","Monter",() => move(list,j,-1)), movable && action("↓","Descendre",() => move(list,j,1)),
+      action("✕","Retirer cette personne",() => { list.splice(j,1); rebuild(); })),
+    sumText && !open ? el("button",{type:"button",className:"schedsum" + (off ? " off" : same ? " same" : ""),title:"Modifier les horaires",onclick:toggle},
+      el("span",{className:"si",textContent:off ? "⛔" : "🕒"}), el("span",{textContent:sumText})) : null,
+    open ? schedEditor(p, po) : null);
+}
+function lengthSlider(po, k, label){
+  const v = el("span",{className:"val",textContent:po[k] + " px"});
+  const r = el("input",{type:"range",min:10,max:300,step:5,value:po[k]});
+  fillRange(r);
+  r.oninput = () => { po[k] = Number(r.value); v.textContent = po[k] + " px"; fillRange(r); changed(); };
+  return el("label",{className:"ctl"}, el("span",{className:"lab"}, el("span",{textContent:label}), v), r);
+}
+/* Horaire du pôle : saisi une fois, suivi par tous ceux qui n'ont pas d'horaire personnel. */
+function poleSchedBox(po){
+  const pid = state.period, all = [...po.leads, ...po.agents], key = "pole:" + po.id, open = openSched.has(key);
+  const followers = all.filter(p => modeOf(p) === "pole").length, own = all.length - followers;
+  const toggle = () => { if(openSched.has(key)) openSched.delete(key); else openSched.add(key); rebuild(); };
+  const box = el("div",{className:"grp polesched"},
+    el("h4",{}, el("span",{className:"gt"}, el("span",{className:"gi",textContent:"🕒"}), "Horaire du pôle"),
+      el("small",{textContent:all.length ? "suivi par " + followers + "/" + all.length + (own ? " · " + plural(own, "exception") : "") : ""})));
+  let text;
+  if(!pid) text = poleHas(po) ? schedText(po.sched) : "";
+  else { const v = po.per && po.per[pid]; text = v ? (v.off ? "Pôle fermé pendant « " + periodName(pid) + " »" : periodName(pid) + " : " + schedText(v)) : poleHas(po) ? "Comme en période scolaire : " + schedText(po.sched) : ""; }
+  if(!open) box.append(el("button",{type:"button",className:"schedsum" + (text ? "" : " same"),title:"Régler l'horaire du pôle",onclick:toggle},
+    el("span",{className:"si",textContent:!text ? "＋" : /^Pôle fermé/.test(text) ? "⛔" : "🕒"}), el("span",{textContent:text || "Saisir l'horaire commun à tout le pôle"})));
+  else {
+    if(!pid) box.append(daysEditor(po.sched || (po.sched = {days:blankDays(), pct:""}), [], "Effacer l'horaire du pôle", "Effacer l'horaire du pôle ? Les personnes qui le suivent n'auront plus d'horaire.", () => { delete po.sched; }, true));
+    else box.append(periodChoice(po, pid, ["Comme en période scolaire", "Horaire différent", "Pôle fermé (personne ne travaille)"], poleHas(po) ? po.sched : null, null,
+      {off:"Sur cette période, tout le pôle est noté « ne travaille pas », sauf les personnes changées une par une.",
+       same:poleHas(po) ? "Horaire scolaire du pôle : " + schedText(po.sched) : "Le pôle n'a pas d'horaire scolaire."}, "Revenir à l'horaire scolaire"));
+    box.append(el("div",{className:"row"}, action("Fermer","",toggle)));
+  }
+  return box;
+}
+/* Pôles repliables : fermés au départ ; ceux qu'on ouvre restent ouverts quand l'éditeur est reconstruit. */
+const openPoles = new Set();
+const plural = (n, w) => n + " " + w + (n > 1 ? "s" : "");
+const PERIOD_TYPES = ["Vacances de la Toussaint", "Vacances de Noël", "Vacances d'hiver", "Vacances de printemps", "Vacances d'été"];
+function periodBlock(layoutTab){
+  const s = state, box = $(layoutTab ? "#periodsLayout" : "#periodsPeople");
+  box.replaceChildren(); box.classList.toggle("on", !!s.period);
+  const sel = el("select",{title:"Période dont on voit et modifie les horaires"});
+  sel.append(el("option",{value:"",textContent:"Période scolaire"}), ...s.periods.map(x => el("option",{value:x.id,textContent:x.name})));
+  sel.value = s.period;
+  sel.onchange = () => { s.period = sel.value; if(s.planCompare && cmpTarget() === null && s.planCompare !== "school") s.planCompare = ""; rebuild(); };
+  const rename = () => { const x = s.periods.find(x => x.id === s.period); const n = (prompt("Nouveau nom de la période :", x.name) || "").trim().slice(0, 60); if(n){ x.name = n; rebuild(); } };
+  const remove = () => {
+    if(!confirm("Supprimer la période « " + periodName(s.period) + " » et les horaires saisis pour elle ?")) return;
+    const id = s.period;
+    s.periods = s.periods.filter(x => x.id !== id);
+    s.poles.forEach(po => [po, ...po.leads, ...po.agents].forEach(p => { if(p.per){ delete p.per[id]; if(!Object.keys(p.per).length) delete p.per; } }));
+    s.period = ""; if(s.planCompare === id) s.planCompare = "";
+    rebuild();
+  };
+  box.append(el("div",{className:"ptitle"}, "🗓 Horaires affichés"),
+    el("div",{className:"row"}, sel, s.period ? action("✎","Renommer cette période",rename) : null, s.period ? action("✕","Supprimer cette période",remove) : null));
+  if(!layoutTab){
+    const add = el("select",{title:"Ajouter une période"});
+    add.append(el("option",{value:"",textContent:"+ Ajouter une période…"}),
+      ...PERIOD_TYPES.filter(n => !s.periods.some(x => x.name === n)).map(n => el("option",{value:n,textContent:n})),
+      el("option",{value:"*",textContent:"Autre période (à nommer)…"}));
+    add.onchange = () => {
+      let n = add.value; add.value = "";
+      if(n === "*") n = (prompt("Nom de la période :", "") || "").trim().slice(0, 60);
+      if(!n) return;
+      if(s.periods.length >= 20){ alert("20 périodes au maximum."); return; }
+      const id = uid(); s.periods.push({id, name:n}); s.period = id;
+      rebuild(); toast("Période « " + n + " » ajoutée : chacun garde son horaire scolaire tant que tu ne changes rien.");
+    };
+    box.append(el("div",{className:"row"}, add),
+      el("p",{className:"hint",textContent:s.period
+        ? "Tu vois et modifies les horaires de « " + periodName(s.period) + " ». Clique sur 🕒 d'une personne pour changer son horaire sur cette période."
+        : s.periods.length ? "Choisis une période ci-dessus pour voir ou modifier ses horaires." : "Ajoute une période (vacances…) si certains horaires changent."}));
+  } else if(s.periods.length){
+    const cmp = el("select",{title:"Mettre une deuxième période à côté sur le planning"});
+    cmp.append(el("option",{value:"",textContent:"Planning : une seule période"}),
+      ...[["school","Période scolaire"], ...s.periods.map(x => [x.id, x.name])].filter(([v]) => (v === "school" ? "" : v) !== s.period)
+        .map(([v, t]) => el("option",{value:v,textContent:"Côte à côte avec : " + t})));
+    cmp.value = cmpTarget() === null ? "" : s.planCompare;
+    cmp.onchange = () => { s.planCompare = cmp.value; if(cmp.value && s.layout !== "planning") togglePlanning(); else changed(); buildEditor(); };
+    box.append(el("div",{className:"row"}, cmp));
+  }
+}
+function buildEditor(){
+  periodBlock(false); periodBlock(true);
+  const root = $("#poles");
+  root.replaceChildren();
+  const known = new Set(state.poles.map(po => po.id));
+  for(const id of [...openPoles]) if(!known.has(id)) openPoles.delete(id);
+  state.poles.forEach((po,i) => {
+    const box = el("details",{className:"pole-edit",open:openPoles.has(po.id)});
+    box.style.borderTopColor = po.color; box.style.setProperty("--c", po.color);
+    box.ontoggle = () => { if(box.open) openPoles.add(po.id); else openPoles.delete(po.id); };
+    const pname = el("span",{className:"pname"}), pcount = el("span",{className:"pcount"});
+    const sum = () => {
+      pname.textContent = po.name.trim() || "Pôle sans nom";
+      const ns = [...po.leads, ...po.agents].filter(p => hasSched(asPeriod(p, state.period, po))).length;
+      pcount.textContent = (po.leads.length ? po.leads.length + " resp. · " : "") + plural(po.agents.length, "agent") + (ns ? " · 🕒 " + ns : "");
+    };
+    sum();
+    box.append(el("summary",{}, el("span",{className:"dot"}), pname, state.hub === po.id ? el("span",{className:"badge",textContent:"relais"}) : null, pcount));
+    const inner = el("div",{className:"inner"});
+    box.append(inner);
+    inner.addEventListener("input", sum);
+    const color = el("input",{type:"color",value:po.color,title:"Couleur du pôle"});
+    color.oninput = () => { po.color = color.value; box.style.borderTopColor = po.color; box.style.setProperty("--c", po.color); changed(); };
+    inner.append(el("div",{className:"row"}, field("Nom du pôle",po,"name"), color,
+      action("↑","Monter le pôle",() => move(state.poles,i,-1)),
+      action("↓","Descendre le pôle",() => move(state.poles,i,1)),
+      action("✕","Supprimer le pôle",() => { if(confirm("Supprimer le pôle « " + (po.name || "sans nom") + " » et toutes ses personnes ?")){ state.poles.splice(i,1); rebuild(); } })));
+    /* Deux cartes distinctes : responsables, puis agents. Chaque personne a sa propre petite carte. */
+    const group = (cls, icon, title, n, note) => el("div",{className:"grp " + cls},
+      el("h4",{}, el("span",{className:"gt"}, el("span",{className:"gi",textContent:icon}), title, el("span",{className:"gn",textContent:n})), el("small",{textContent:note})));
+    const leads = group("leads", "👤", "Responsables", po.leads.length, "dans la bulle");
+    if(!po.leads.length) leads.append(el("p",{className:"hint",textContent:"Aucun : les agents sont reliés directement au pôle."}));
+    po.leads.forEach((p,j) => leads.append(personEditor(p, po.leads, j, true, po)));
+    leads.append(el("div",{className:"row add"}, action("+ Ajouter un responsable","",() => { po.leads.push(person(po.leads[0] ? po.leads[0].role : "")); openPoles.add(po.id); rebuild(); })));
+    const manual = state.sortAgents === "manual";
+    const agents = group("agents", "👥", "Agents", po.agents.length, manual ? "ordre de saisie" : "triés par ordre alphabétique");
+    if(!po.agents.length) agents.append(el("p",{className:"hint",textContent:"Aucun agent pour l'instant."}));
+    po.agents.forEach((p,j) => agents.append(personEditor(p, po.agents, j, manual, po)));
+    agents.append(el("div",{className:"row add"}, action("+ Ajouter un agent","",() => { po.agents.push(person(po.agents[0] ? po.agents[0].role : /gardien/i.test(po.name) ? "Gardienne" : /entretien/i.test(po.name) ? "Entretien" : "")); openPoles.add(po.id); rebuild(); })));
+    inner.append(poleSchedBox(po), leads, agents);
+    const opts = el("div",{className:"opts"});
+    const own = el("input",{type:"checkbox",checked:po.len1 !== null});
+    own.onchange = () => {
+      if(own.checked){ po.len1 = state.L1; po.len2 = state.L2; } else { po.len1 = po.len2 = null; }
+      rebuild();
+    };
+    opts.append(el("label",{className:"ctl check"}, own, "Longueurs de traits propres à ce pôle"));
+    if(po.len1 !== null) opts.append(lengthSlider(po,"len1","École → responsables"), lengthSlider(po,"len2","Responsables → agents"));
+    const hub = el("input",{type:"checkbox",checked:state.hub === po.id});
+    hub.onchange = () => { state.hub = hub.checked ? po.id : ""; rebuild(); };
+    opts.append(el("label",{className:"ctl check",title:"L'école n'est reliée qu'à ce pôle, et les autres pôles partent de lui"}, hub, "Pôle relais : les autres pôles partent de lui"));
+    inner.append(opts);
+    root.append(box);
+  });
+}
+
+function referencedPhotos(st = state, ph = photos){
+  const out = {}, addp = id => { if(id && ph[id]) out[id] = ph[id]; };
+  addp(st.logo); addp(st.bgImg); addp(st.pageLogo);
+  st.poles.forEach(po => [...po.leads, ...po.agents].forEach(p => addp(p.photo)));
+  return out;
+}
+function clean(data){
+  if(!data || typeof data !== "object") throw new Error("format");
+  const src = data.state && typeof data.state === "object" ? data.state : data;
+  const pics = {};
+  const okPic = v => typeof v === "string" && /^data:image\/(png|jpe?g|webp|gif|svg\+xml);base64,[A-Za-z0-9+/=]+$/.test(v);
+  const okId = v => typeof v === "string" && /^[a-z0-9]{1,20}$/.test(v);
+  if(data.photos && typeof data.photos === "object") for(const [k,v] of Object.entries(data.photos)) if(okId(k) && okPic(v)) pics[k] = v;
+  const str = v => typeof v === "string" ? v.slice(0,300) : "";
+  const isObj = v => v && typeof v === "object";
+  const d = defaults();
+  for(const [, , items] of SPEC) for(const it of items){
+    if(!it.k) continue;
+    const v = src[it.k];
+    if(it.t === "range"){ if(typeof v === "number" && Number.isFinite(v)) d[it.k] = Math.min(it.max, Math.max(it.min, v)); }
+    else if(it.t === "select"){ if(it.o.some(o => o[0] === v)) d[it.k] = v; }
+    else if(it.t === "color"){ if(isColor(v)) d[it.k] = v; }
+    else if(it.t === "check"){ if(typeof v === "boolean") d[it.k] = v; }
+    else if(typeof v === "string") d[it.k] = v.slice(0,500);
+  }
+  if(typeof src.schoolName !== "string" && typeof src.center === "string") d.schoolName = src.center.slice(0,500);
+  const pic = v => {
+    if(typeof v !== "string") return "";
+    if(pics[v]) return v;
+    if(okPic(v)){ const id = uid(); pics[id] = v; return id; }
+    return "";
+  };
+  d.logo = pic(src.logo);
+  d.bgImg = pic(src.bgImg);
+  d.pageLogo = pic(src.pageLogo);
+  if(typeof src.centerW !== "number" && typeof src.centerSize === "number") d.centerW = Math.min(420, Math.max(60, src.centerSize));
+  if(!Array.isArray(src.poles)) throw new Error("format");
+  const seen = new Set();
+  d.periods = (Array.isArray(src.periods) ? src.periods : []).filter(x => isObj(x) && okId(x.id) && !seen.has(x.id) && seen.add(x.id)).slice(0, 20)
+    .map(x => ({id:x.id, name:str(x.name).slice(0, 60).trim() || "Période"}));
+  const pids = new Set(d.periods.map(x => x.id));
+  d.period = pids.has(src.period) ? src.period : "";
+  d.planCompare = src.planCompare === "school" || pids.has(src.planCompare) ? src.planCompare : "";
+  const okMin = v => Number.isInteger(v) && v >= 0 && v <= 1440;
+  const sched = sc => {
+    if(!isObj(sc) || !Array.isArray(sc.days) || sc.days.length !== 5) return undefined;
+    const days = sc.days.map(d => Array.isArray(d) && okMin(d[0]) && okMin(d[1]) && d[0] < d[1] ? [d[0], d[1]] : null);
+    const pct = typeof sc.pct === "string" ? sc.pct.slice(0, 12) : "";
+    return days.some(Boolean) || pct ? {days, pct} : undefined;
+  };
+  const perOf = src => {
+    if(!isObj(src)) return undefined;
+    const pp = {};
+    for(const [k, v] of Object.entries(src)) if(pids.has(k) && isObj(v)){ if(v.off === true) pp[k] = {off:true}; else { const x = sched(v); if(x) pp[k] = x; } }
+    return Object.keys(pp).length ? pp : undefined;
+  };
+  const per = p => { const o = {id:okId(p.id) ? p.id : uid(), name:str(p.name), role:str(p.role), info:str(p.info), photo:pic(p.photo)}; const sc = sched(p.sched); if(sc) o.sched = sc;
+    const pp = perOf(p.per); if(pp) o.per = pp;
+    if(["own","none","pole"].includes(p.mode)) o.mode = p.mode;
+    if(typeof p.pct === "string" && p.pct) o.pct = p.pct.slice(0, 12);
+    return o; };
+  const len = v => typeof v === "number" && Number.isFinite(v) ? Math.min(300, Math.max(10, v)) : null;
+  d.poles = src.poles.filter(isObj).map(po => {
+    let leads = po.leads, agents = po.agents;
+    if(Array.isArray(po.people)){ leads = po.people.filter(p => isObj(p) && p.lead); agents = po.people.filter(p => isObj(p) && !p.lead); }
+    const l1 = len(po.len1), l2 = len(po.len2), both = l1 !== null && l2 !== null;
+    const out = {id:okId(po.id) ? po.id : uid(), name:str(po.name), color:isColor(po.color) ? po.color : "#374151",
+      len1:both ? l1 : null, len2:both ? l2 : null,
+      leads:(Array.isArray(leads) ? leads : []).filter(isObj).map(per),
+      agents:(Array.isArray(agents) ? agents : []).filter(isObj).map(per)};
+    const psc = sched(po.sched); if(psc) out.sched = {days:psc.days, pct:""};
+    const pper = perOf(po.per); if(pper) out.per = pper;
+    return out;
+  });
+  d.hub = okId(src.hub) && d.poles.some(po => po.id === src.hub) ? src.hub : "";
+  for(const L of LAYOUTS){
+    const o = isObj(src.offsets) && isObj(src.offsets[L]) ? src.offsets[L] : {};
+    for(const [k,v] of Object.entries(o))
+      if(/^([BAFPQ]:[a-z0-9]{1,20}|S)$/.test(k) && isObj(v) && Number.isFinite(v.x) && Number.isFinite(v.y)) d.offsets[L][k] = {x:v.x, y:v.y};
+  }
+  return {state:d, photos:pics};
+}
+
+/* ---------- Enregistrement : chaque école a son dossier dans « Organigrammes » ---------- */
+const hasFS = () => typeof window.showDirectoryPicker === "function";
+const FILE = "organigramme.json" /* ancien nom, encore lu */, STYLE_FILE = "style-commun.json", OLD_DIR = "anciennes-sauvegardes";
+const NOT_SCHOOL = /^(logos?|images?|style)$/i;
+const NOT_STYLE = new Set(["schoolName", "logo", "note"]);
+const JSON_TYPES = [{description:"Organigramme", accept:{"application/json":[".json"]}}];
+const store = {root:null, perm:false, school:"", dir:null, outside:false, list:[], loose:[], file:null, style:null, home:true};
+let ver = 0, saveTimer, saving = Promise.resolve();
+const payload = (st = state, ph = photos) => JSON.stringify({app:"organigramme-ecole", v:3, state:st, photos:referencedPhotos(st, ph)});
+const now = () => new Date().toLocaleTimeString("fr-FR", {hour:"2-digit", minute:"2-digit"});
+const where = () => store.school ? "École « " + store.school + " »" : store.file ? "Fichier « " + store.file.name + " »" : "";
+const hasPeople = () => state.poles.some(po => [...po.leads, ...po.agents].some(named));
+const connected = () => !!(store.root && store.perm);
+const sameName = (a, b) => a.localeCompare(b, "fr", {sensitivity:"base"}) === 0;
+function folderName(n){
+  let f = String(n).replace(/[<>:"/\\|?*\u0000-\u001f]/g, " ").replace(/\s+/g, " ").trim().replace(/[. ]+$/, "").slice(0, 80);
+  if(/^(con|prn|aux|nul|com\d|lpt\d)$/i.test(f)) f += " (école)";
+  return f;
+}
+function setStatus(t, err){
+  const s = $("#saveStatus");
+  s.textContent = t; s.classList.toggle("err", !!err);
+}
+/* Retour visuel de l'enregistrement : état du bouton + message temporaire en bas de l'écran. */
+function saveUi(st){
+  const b = $("#save");
+  b.classList.remove("saved", "pending", "error");
+  if(st !== "idle") b.classList.add(st);
+  b.textContent = {idle:"Enregistrer", pending:"Enregistrer ●", saved:"✓ Enregistré", error:"⚠ Enregistrer"}[st];
+}
+let toastTimer;
+function toast(msg, err){
+  const t = $("#toast");
+  t.textContent = msg; t.classList.toggle("err", !!err); t.classList.add("show");
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), err ? 6000 : 3000);
+}
+function touched(){
+  dirty = true; ver++;
+  saveUi("pending");
+  if(store.school || store.file){
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(saveCurrent, 1500);
+    setStatus(where() + " : modifications en cours…");
+  } else setStatus("Pas encore enregistré : clique sur « Enregistrer ».");
+}
+function idb(){
+  return new Promise((ok, ko) => {
+    const r = indexedDB.open("organigramme", 1);
+    r.onupgradeneeded = () => r.result.createObjectStore("kv");
+    r.onsuccess = () => ok(r.result);
+    r.onerror = () => ko(r.error);
+  });
+}
+/* Mémoire du navigateur (IndexedDB) : facultative. Sur certaines pages file:// elle ne répond jamais : on n'attend pas plus de 1,5 s. */
+async function kv(key, val){
+  const job = (async () => {
+    try{
+      const db = await idb();
+      return await new Promise((ok, ko) => {
+        const tx = db.transaction("kv", val === undefined ? "readonly" : "readwrite"), os = tx.objectStore("kv");
+        const r = val === undefined ? os.get(key) : os.put(val, key);
+        tx.oncomplete = () => { db.close(); ok(r.result); };
+        tx.onerror = () => { db.close(); ko(tx.error); };
+      });
+    }catch(e){ return undefined; }
+  })();
+  return Promise.race([job, new Promise(r => setTimeout(() => r(undefined), 1500))]);
+}
+function oops(what, e){
+  console.error(e);
+  const m = e && e.name ? e.name + " : " + e.message : String(e);
+  setStatus("⚠ " + what + " — " + m, true);
+  alert("Problème : " + what + ".\n\nDétail technique : " + m);
+}
+const picked = (what, e) => { if(!e || e.name !== "AbortError") oops(what, e); };
+function lost(err){
+  if(err && (err.name === "NotAllowedError" || err.name === "SecurityError")){ store.perm = false; renderSchools(); }
+}
+async function writeFile(h, data){
+  const w = await h.createWritable();
+  await w.write(data); await w.close();
+}
+async function fileIn(dir, name){
+  try{ return await (await dir.getFileHandle(name)).getFile(); }catch(e){ if(e.name === "NotFoundError" || e.name === "TypeMismatchError") return null; throw e; }
+}
+async function readJson(dir, name){
+  const f = await fileIn(dir, name);
+  return f ? JSON.parse(await f.text()) : null;
+}
+/* Le fichier d'une école porte le nom de son dossier : « <école>\<école>.json ». */
+const schoolFile = name => name + ".json";
+async function findSchoolFile(dir, name){
+  for(const n of [schoolFile(name), FILE]){ const f = await fileIn(dir, n); if(f) return f; }
+  const js = [];
+  for await (const [n, e] of dir.entries()) if(e.kind === "file" && /\.json$/i.test(n) && n !== STYLE_FILE) js.push(n);
+  return js.length === 1 ? fileIn(dir, js[0]) : null;
+}
+async function readSchool(dir, name){
+  const f = await findSchoolFile(dir, name);
+  return f ? JSON.parse(await f.text()) : null;
+}
+async function writeSchool(dir, name, data){
+  await writeFile(await dir.getFileHandle(schoolFile(name), {create:true}), data);
+  if(schoolFile(name) !== FILE && await fileIn(dir, FILE)) await dir.removeEntry(FILE);
+}
+async function archive(dir, text, tag){
+  const a = await dir.getDirectoryHandle(OLD_DIR, {create:true});
+  const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-");
+  await writeFile(await a.getFileHandle(tag + "-" + stamp + "-" + uid().slice(0, 4) + ".json", {create:true}), text);
+}
+function saveCurrent(){
+  clearTimeout(saveTimer);
+  const v = ver, data = payload(), label = where();
+  let job;
+  if(store.school && store.dir){
+    const dir = store.dir;
+    const name = store.school;
+    job = async () => { await writeSchool(dir, name, data); return store.dir === dir; };
+  } else if(store.file){
+    const h = store.file;
+    job = async () => {
+      if(await h.queryPermission({mode:"readwrite"}) !== "granted" && await h.requestPermission({mode:"readwrite"}) !== "granted") throw new DOMException("refus", "NotAllowedError");
+      await writeFile(h, data);
+      return store.file === h;
+    };
+  } else return saving;
+  const school = !!store.school;
+  saving = saving.then(async () => {
+    if(await job()){
+      if(ver === v){ dirty = false; saveUi("saved"); }
+      setStatus(label + " : enregistré à " + now());
+    }
+    return true;
+  }).catch(err => {
+    saveUi("error");
+    setStatus("⚠ " + label + " : enregistrement impossible. Clique sur « Enregistrer » pour réessayer.", true);
+    if(school) lost(err);
+    return false;
+  });
+  return saving;
+}
+async function refreshSchools(){
+  const dirs = [], loose = [];
+  try{
+    for await (const [name, h] of store.root.entries()){
+      if(h.kind === "directory" && !NOT_SCHOOL.test(name) && !name.startsWith(".")) dirs.push(name);
+      else if(h.kind === "file" && /\.json$/i.test(name) && name !== STYLE_FILE) loose.push(name);
+    }
+  }catch(err){ lost(err); return; }
+  dirs.sort((a, b) => a.localeCompare(b, "fr", {sensitivity:"base", numeric:true}));
+  store.list = dirs; store.loose = loose.sort();
+  if(store.school && !store.outside && !dirs.includes(store.school)){ store.school = ""; store.dir = null; }
+  store.style = null;
+  try{
+    const d = await readJson(store.root, STYLE_FILE);
+    if(d && d.kind === "style" && d.style && typeof d.style === "object") store.style = d;
+  }catch(e){}
+  renderSchools();
+}
+function loadDoc(res){
+  state = res.state; photos = res.photos;
+  hist = []; hi = -1;
+  syncControls(); buildEditor(); render(false); snapshot();
+  dirty = false;
+  saveUi(store.school || store.file ? "saved" : "idle");
+}
+
+/* Style commun : tous les réglages sauf le nom, le logo de l'école et la note ; plus les couleurs des pôles par nom. */
+const styleKeys = () => SPEC.flatMap(([, , items]) => items).filter(it => it.k && !NOT_STYLE.has(it.k)).map(it => it.k);
+function currentStyle(){
+  const style = {}, pics = {}, poleColors = {};
+  for(const k of styleKeys()) style[k] = state[k];
+  for(const k of ["bgImg", "pageLogo"]) if(style[k] && photos[style[k]]) pics[style[k]] = photos[style[k]];
+  for(const po of state.poles) if(po.name.trim()) poleColors[po.name.trim().toLowerCase()] = po.color;
+  return {app:"organigramme-ecole", kind:"style", v:1, from:store.school, style, poleColors, photos:pics};
+}
+function withStyle(res, sty){
+  const style = {};
+  for(const k of styleKeys()) if(k in sty.style) style[k] = sty.style[k];
+  const out = clean({state:{...JSON.parse(JSON.stringify(res.state)), ...style}, photos:{...res.photos, ...(sty.photos || {})}});
+  for(const po of out.state.poles){
+    const c = sty.poleColors && sty.poleColors[po.name.trim().toLowerCase()];
+    if(isColor(c)) po.color = c;
+  }
+  return out;
+}
+function fresh(name){
+  const d = defaults();
+  d.schoolName = name;
+  if(store.style) return withStyle({state:d, photos:{}}, store.style);
+  for(const k of styleKeys()) d[k] = state[k];
+  return {state:d, photos:{...photos}};
+}
+const leaveFree = () => !dirty || confirm("L'organigramme affiché n'est pas enregistré : il sera remplacé. Continuer ?");
+async function leaveCurrent(){
+  if(store.school || store.file){
+    const label = where();
+    if(await saveCurrent()){ toast("✓ " + label + " : enregistré à " + now()); return true; }
+    return confirm("⚠ " + label + " n'a pas pu être enregistré.\nChanger quand même ? Les dernières modifications seraient perdues.");
+  }
+  return leaveFree();
+}
+
+/* Ouvrir une école : par son nom (dossier dans Organigrammes) ou par un dossier choisi. */
+async function openDir(dir, name, outside, skipSave){
+  if(!skipSave && !await leaveCurrent()){ renderSchools(); return false; }
+  let res, isNew = false;
+  try{
+    const d = await readSchool(dir, name);
+    if(d) res = clean(d); else { res = fresh(name); isNew = true; }
+  }catch(err){
+    lost(err);
+    alert("Le fichier de l'école « " + name + " » ne peut pas être lu. Il n'a pas été modifié.");
+    renderSchools();
+    return false;
+  }
+  store.school = name; store.dir = dir; store.outside = !!outside; store.file = null; store.home = false;
+  if(!outside) kv("last", name);
+  loadDoc(res);
+  renderSchools();
+  if(isNew){ touched(); saveCurrent(); } else setStatus(where() + " ouverte.");
+  return true;
+}
+async function openSchool(name){
+  let dir;
+  try{ dir = await store.root.getDirectoryHandle(name); }
+  catch(err){ lost(err); alert("Le dossier de l'école « " + name + " » n'existe plus."); await refreshSchools(); return; }
+  await openDir(dir, name, false);
+}
+async function newSchool(keep, given){
+  if(!await ensureRoot()) return;
+  let raw = given;
+  if(raw === undefined){
+    raw = prompt("Nom de la nouvelle école :", keep && state.schoolName !== defaults().schoolName ? state.schoolName : "");
+    if(raw === null) return;
+  }
+  const name = folderName(raw);
+  if(!name){ alert("Indique le nom de l'école (il sert aussi de nom de dossier)."); return; }
+  const twin = store.list.find(n => sameName(n, name));
+  if(twin){
+    if(confirm("L'école « " + twin + " » existe déjà. L'ouvrir ?")) await openSchool(twin);
+    return;
+  }
+  if(!keep && !store.school && !store.file && (dirty || hasPeople()))
+    keep = confirm("Garder les personnes déjà saisies dans cette nouvelle école ?\n(OK = les garder, Annuler = partir d'un organigramme vide)");
+  if(!keep && (store.school || store.file)) await saveCurrent();
+  let res;
+  if(keep){
+    if(!state.schoolName.trim() || state.schoolName === defaults().schoolName) state.schoolName = String(raw).trim();
+    res = {state, photos};
+  } else res = fresh(String(raw).trim());
+  let dir;
+  try{ dir = await store.root.getDirectoryHandle(name, {create:true}); }
+  catch(err){ lost(err); alert("Impossible de créer le dossier de cette école."); return; }
+  store.school = name; store.dir = dir; store.outside = false; store.file = null; store.home = false;
+  kv("last", name);
+  loadDoc(res);
+  await refreshSchools();
+  touched();
+  if(await saveCurrent()) toast("✓ École « " + name + " » créée et enregistrée");
+}
+/* Renommer l'école ouverte : le navigateur ne sait pas renommer un dossier, donc on copie tout dans le nouveau
+   dossier, on y écrit « <nouveau nom>.json », on vérifie qu'il se relit, et seulement alors on supprime l'ancien. */
+async function copyDir(src, dst, skip = () => false){
+  for await (const [n, e] of src.entries()){
+    if(e.kind === "directory") await copyDir(e, await dst.getDirectoryHandle(n, {create:true}));
+    else if(!skip(n)) await writeFile(await dst.getFileHandle(n, {create:true}), await e.getFile());
+  }
+}
+async function moveSchool(from, to, data){
+  const src = await store.root.getDirectoryHandle(from);
+  const dst = await store.root.getDirectoryHandle(to, {create:true});
+  await copyDir(src, dst, n => n === schoolFile(from) || n === FILE);
+  await writeSchool(dst, to, data);
+  const back = await readSchool(dst, to);
+  if(!back || JSON.stringify(back.state) !== JSON.stringify(JSON.parse(data).state)) throw new Error("le nouveau fichier ne se relit pas correctement");
+  await store.root.removeEntry(from, {recursive:true});
+  return dst;
+}
+async function renameSchool(){
+  if(!store.school || store.outside || !connected()){ alert("Ouvre d'abord une école du dossier « Organigrammes » pour pouvoir la renommer."); return; }
+  const old = store.school;
+  const raw = prompt("Nouveau nom de l'école « " + old + " » :\n(le dossier et le fichier .json prennent ce nom)", old);
+  if(raw === null) return;
+  const name = folderName(raw);
+  if(!name){ alert("Indique le nouveau nom de l'école."); return; }
+  if(name === old && state.schoolName.trim() === raw.trim()) return;
+  await refreshSchools();
+  const twin = store.list.find(n => n !== old && sameName(n, name));
+  if(twin){ alert("Il existe déjà une école « " + twin + " ». Choisis un autre nom."); return; }
+  const shown = state.schoolName.trim();
+  if(shown !== raw.trim() && (sameName(folderName(shown), old) || shown === defaults().schoolName || confirm("Le nom affiché au centre de l'organigramme est « " + shown + " ».\nLe remplacer aussi par « " + raw.trim() + " » ?"))){
+    state.schoolName = raw.trim(); syncControls(); render(false); snapshot();
+  }
+  clearTimeout(saveTimer);
+  setStatus("Renommage de « " + old + " » en « " + name + " »…");
+  const data = payload(), v = ver;
+  const ok = await (saving = saving.then(async () => {
+    if(name === old){ await writeSchool(store.dir, name, data); return store.dir; }
+    // Seule la casse change (Windows ne fait pas la différence) : on passe par un nom provisoire.
+    if(sameName(name, old)){ const tmp = name + " ~renommage"; await moveSchool(old, tmp, data); return moveSchool(tmp, name, data); }
+    return moveSchool(old, name, data);
+  }).then(dir => {
+    store.school = name; store.dir = dir;
+    if(ver === v){ dirty = false; saveUi("saved"); }
+    return true;
+  }).catch(err => { console.error(err); lost(err); return err; }));
+  await refreshSchools();
+  if(ok === true){
+    kv("last", name);
+    if(store.style && sameName(store.style.from || "", old)){ store.style.from = name; try{ await writeFile(await store.root.getFileHandle(STYLE_FILE), JSON.stringify(store.style)); }catch(e){} }
+    setStatus(where() + " : renommée et enregistrée à " + now());
+    toast("✓ École renommée : « " + name + " »");
+    renderSchools();
+  } else {
+    const m = ok && ok.message ? ok.message : String(ok);
+    setStatus("⚠ Renommage impossible — " + m, true);
+    toast("⚠ Le renommage n'a pas abouti", true);
+    alert("Le renommage n'a pas abouti (" + m + ").\nVérifie dans le dossier Organigrammes : l'ancien dossier n'est supprimé que si la copie a réussi.");
+  }
+}
+/* « Ouvrir une école » : on choisit le dossier de l'école, son organigramme s'ouvre. */
+async function browseSchool(){
+  let h;
+  try{ h = await window.showDirectoryPicker({id:"ecole", mode:"readwrite", startIn:store.root || "downloads"}); }catch(e){ picked("ouverture du dossier de l'école", e); return; }
+  setStatus("Lecture du dossier « " + h.name + " »…");
+  if(store.root && await store.root.isSameEntry(h)){ store.perm = true; await refreshSchools(); showHome(); return; }
+  const path = store.root ? await store.root.resolve(h).catch(() => null) : null;
+  const linked = !!(path && path.length === 1);
+  if(await findSchoolFile(h, h.name)){ await openDir(h, h.name, !linked); return; }
+  const subs = [];
+  for await (const [n, e] of h.entries()) if(e.kind === "directory") subs.push(n);
+  if(subs.length){
+    await useRoot(h);
+    showHome();
+    return;
+  }
+  alert("Le dossier « " + h.name + " » ne contient pas d'organigramme.\nChoisis le dossier d'une école (Organigrammes › nom de l'école), ou crée une nouvelle école.");
+}
+
+/* Ranger les fichiers .json posés en vrac dans Organigrammes : chacun va dans le dossier de son école. */
+async function placeInSchool(name, data, mtime){
+  const dir = await store.root.getDirectoryHandle(name, {create:true});
+  const cur = await findSchoolFile(dir, name);
+  if(cur && cur.lastModified > mtime){ await archive(dir, data, "import"); return dir; }
+  if(cur) await archive(dir, await cur.text(), "remplace");
+  await writeSchool(dir, name, data);
+  return dir;
+}
+async function readLoose(fh){
+  const file = await fh.getFile();
+  const res = clean(JSON.parse(await file.text()));
+  let school = res.state.schoolName.trim();
+  if(!school || school === defaults().schoolName){
+    const r = prompt("Le fichier « " + fh.name + " » n'indique pas le nom de son école.\nDans quelle école faut-il le ranger ?\n(laisse vide pour ne pas le ranger)", "");
+    if(!r || !r.trim()) return null;
+    school = r.trim(); res.state.schoolName = school;
+  }
+  const name = folderName(school);
+  return name ? {name:store.list.find(n => sameName(n, name)) || name, res, mtime:file.lastModified} : null;
+}
+async function tidyLoose(){
+  if(!store.loose.length) return;
+  if(store.school || store.file) await saveCurrent();
+  const plan = [], bad = [];
+  for(const fname of store.loose){
+    try{ const p = await readLoose(await store.root.getFileHandle(fname)); if(p){ p.fname = fname; plan.push(p); } }
+    catch(e){ bad.push(fname); }
+  }
+  if(!plan.length){ if(bad.length) alert("Ces fichiers ne sont pas des organigrammes lisibles. Ils restent où ils sont :\n" + bad.join("\n")); return; }
+  if(!confirm("Ranger ces fichiers :\n\n" + plan.map(p => "• " + p.fname + "\n     →  dossier « " + p.name + " »").join("\n") +
+    "\n\nSi une école a déjà un organigramme, le plus récent est gardé et l'autre va dans son sous-dossier « " + OLD_DIR + " ». Rien n'est effacé.")) return;
+  plan.sort((a, b) => b.mtime - a.mtime);
+  const done = [];
+  for(const p of plan){
+    try{ await placeInSchool(p.name, payload(p.res.state, p.res.photos), p.mtime); await store.root.removeEntry(p.fname); done.push(p); }
+    catch(e){ lost(e); bad.push(p.fname); }
+  }
+  await refreshSchools();
+  if(store.school && !store.outside && done.some(p => p.name === store.school)) await openDir(store.dir, store.school, false, true);
+  alert(done.length + " fichier" + (done.length > 1 ? "s rangés" : " rangé") + " dans " + new Set(done.map(p => p.name)).size + " dossier(s) d'école." + (bad.length ? "\n\nNon rangés : " + bad.join(", ") : ""));
+}
+
+/* Le dossier « Organigrammes » (qui contient les écoles) : demandé une seule fois, au premier besoin. */
+async function useRoot(h){
+  if(!/organigramme/i.test(h.name)){
+    let sub = null;
+    try{ sub = await h.getDirectoryHandle("Organigrammes"); }catch(e){}
+    if(sub) h = sub;
+    else if(confirm("Le dossier choisi s'appelle « " + h.name + " ».\nY créer un dossier « Organigrammes » pour ranger les écoles ?\n(Annuler = ranger les écoles directement dans « " + h.name + " »)"))
+      h = await h.getDirectoryHandle("Organigrammes", {create:true});
+  }
+  store.root = h; store.perm = true;
+  if(store.dir){
+    const p = await h.resolve(store.dir).catch(() => null);
+    if(p && p.length === 1){ store.school = p[0]; store.outside = false; }
+  }
+  await kv("root", h);
+  await refreshSchools();
+}
+async function pickRoot(){
+  let h;
+  try{ h = await window.showDirectoryPicker({id:"organigrammes", mode:"readwrite", startIn:"downloads"}); }catch(e){ picked("choix du dossier Organigrammes", e); return false; }
+  setStatus("Dossier des écoles : « " + h.name + " »…");
+  await useRoot(h);
+  return true;
+}
+async function ensureRoot(){
+  if(connected()) return true;
+  if(store.root){
+    try{ store.perm = await store.root.requestPermission({mode:"readwrite"}) === "granted"; }catch(e){ store.perm = false; }
+    if(store.perm){ await refreshSchools(); return true; }
+  }
+  return pickRoot();
+}
+async function reconnect(){
+  try{ store.perm = await store.root.requestPermission({mode:"readwrite"}) === "granted"; }catch(e){ store.perm = false; }
+  if(!store.perm){ renderSchools(); return; }
+  await refreshSchools();
+}
+async function setCommonStyle(){
+  if(!store.school || !await ensureRoot()) return;
+  const others = store.list.filter(n => n !== store.school);
+  if(!confirm("Le style de « " + store.school + " » devient le style commun.\nLes nouvelles écoles le prendront automatiquement.")) return;
+  await saveCurrent();
+  const sty = currentStyle();
+  try{ await writeFile(await store.root.getFileHandle(STYLE_FILE, {create:true}), JSON.stringify(sty)); }
+  catch(err){ lost(err); alert("Impossible d'enregistrer le style commun."); return; }
+  store.style = sty;
+  renderSchools();
+  setStatus("Style commun enregistré (celui de « " + store.school + " »).");
+  if(others.length && confirm("L'appliquer aussi maintenant aux " + others.length + " autres écoles ?\n\nSeuls le style et les couleurs des pôles changent : les personnes, les noms d'école et les cases déplacées sont gardés."))
+    await applyToOthers(others);
+}
+async function applyToOthers(names){
+  let done = 0;
+  const bad = [];
+  for(const n of names){
+    try{
+      const dir = await store.root.getDirectoryHandle(n);
+      const d = await readSchool(dir, n);
+      if(!d) continue;
+      const res = withStyle(clean(d), store.style);
+      await writeSchool(dir, n, payload(res.state, res.photos));
+      done++;
+    }catch(e){ lost(e); bad.push(n); }
+  }
+  alert("Style commun appliqué à " + done + " école" + (done > 1 ? "s" : "") + "." + (bad.length ? "\nNon modifiées (fichier illisible) : " + bad.join(", ") : ""));
+}
+function useCommonStyle(){
+  if(!store.style || !confirm("Remplacer le style de cette école par le style commun ? (Tu pourras annuler avec Ctrl+Z.)")) return;
+  const res = withStyle({state, photos}, store.style);
+  state = res.state; photos = {...photos, ...res.photos};
+  syncControls(); buildEditor(); render(false); snapshot(); touched();
+}
+
+/* Panneau « Écoles » et écran d'accueil */
+const btn = (t, fn, cls, off) => el("button",{type:"button",className:cls || "small",textContent:t,onclick:fn,disabled:!!off});
+function showHome(focusNew){
+  store.home = true; renderSchools();
+  if(focusNew){ const i = $("#home input"); if(i) i.focus(); }
+}
+function renderSchools(){
+  renderHome();
+  const root = $("#schools"), shared = $("#styleShared");
+  root.replaceChildren(); shared.replaceChildren();
+  if(!hasFS()){
+    root.append(el("p",{className:"hint",textContent:"Pour ranger chaque école dans son dossier, ouvre ce fichier avec Chrome ou Edge. Ici, « Enregistrer » télécharge un fichier."}));
+    return;
+  }
+  root.append(
+    el("p",{className:"current"}, store.school ? "École ouverte" : store.file ? "Fichier ouvert" : "Aucune école ouverte",
+      store.school || store.file ? el("strong",{textContent:store.school || store.file.name}) : null),
+    el("div",{className:"toolbar"}, btn("Ouvrir une école…", browseSchool), btn("Nouvelle école…", () => showHome(true)),
+      btn("Renommer…", renameSchool, "", !store.school || store.outside || !connected())));
+  if(connected() && store.list.length > 1){
+    const sel = el("select",{},
+      el("option",{value:"",textContent:"— Passer à une autre école —"}),
+      ...store.list.filter(n => n !== store.school).map(n => el("option",{value:n,textContent:n})));
+    sel.onchange = () => { if(sel.value) openSchool(sel.value); };
+    sel.setAttribute("aria-label", "Passer à une autre école");
+    root.append(el("div",{className:"row"}, sel));
+  }
+  if(connected() && store.loose.length) root.append(
+    el("p",{className:"hint warn",textContent:store.loose.length + " fichier" + (store.loose.length > 1 ? "s" : "") + " .json en vrac dans « " + store.root.name + " »."}),
+    el("div",{className:"toolbar"}, btn("Ranger dans les dossiers d'école", tidyLoose)));
+  shared.append(
+    el("p",{className:"hint",textContent:"Style commun à toutes les écoles : " + (store.style ? "celui de « " + (store.style.from || "?") + " ». Les nouvelles écoles le prennent automatiquement." : connected() ? "pas encore défini." : "il sera lu dès que le dossier des écoles sera ouvert.")}),
+    el("div",{className:"toolbar"},
+      btn("Utiliser le style de cette école pour toutes", setCommonStyle, "small", !store.school),
+      btn("Reprendre le style commun", useCommonStyle, "small", !store.school || !store.style)));
+  if(store.root) root.append(el("p",{className:"hint"}, "Dossier : " + store.root.name + " ",
+    el("a",{href:"#",textContent:"(changer)",onclick:e => { e.preventDefault(); pickRoot(); }})));
+}
+function renderHome(){
+  const home = $("#home"), show = hasFS() && store.home;
+  home.hidden = !show;
+  if(!show) return;
+  const name = el("input",{type:"text",placeholder:"Nom de l'école, ex. : École maternelle …",autocomplete:"off",spellcheck:false});
+  name.setAttribute("aria-label", "Nom de la nouvelle école");
+  const create = () => newSchool(false, name.value);
+  name.onkeydown = e => { if(e.key === "Enter") create(); };
+  const card = el("div",{className:"home-card"},
+    el("h2",{textContent:"Organigrammes des écoles"}),
+    el("h3",{textContent:"Retravailler une école"}),
+    btn("Ouvrir une école…", browseSchool, "primary"),
+    el("p",{className:"hint",textContent:"Dans la fenêtre, va dans le dossier « Organigrammes » (là où il est rangé) et clique une fois sur le dossier de l'école, puis sur « Sélectionner le dossier » : son organigramme s'ouvre. La première fois, choisis plutôt le dossier « Organigrammes » lui-même : la liste de toutes les écoles s'affiche ici."}));
+  if(connected() && store.list.length)
+    card.append(el("p",{className:"hint",textContent:"Ou directement :"}), el("div",{className:"school-list"}, ...store.list.map(n => btn(n, () => openSchool(n), "school-btn"))));
+  else if(store.root && !store.perm)
+    card.append(el("div",{className:"toolbar"}, btn("Afficher la liste des écoles", async () => { await ensureRoot(); renderSchools(); })));
+  card.append(el("h3",{textContent:"Nouvelle école"}),
+    el("div",{className:"row"}, name, btn("Créer", create)),
+    el("p",{className:"hint",textContent:store.root
+      ? "Le dossier « " + store.root.name + " › nom de l'école » est créé automatiquement." + (store.style ? " Elle prend le style commun." : "")
+      : "Le dossier de l'école est créé dans le dossier « Organigrammes ». La première fois seulement, une fenêtre demande où il se trouve : clique une fois sur « Organigrammes », puis sur « Sélectionner le dossier »."}));
+  if(connected() && store.loose.length) card.append(el("div",{className:"notice"},
+    el("p",{textContent:store.loose.length + " fichier" + (store.loose.length > 1 ? "s ne sont rangés" : " n'est rangé") + " dans aucun dossier d'école : " + store.loose.join(", ")}),
+    el("div",{className:"toolbar"}, btn("Ranger dans les dossiers d'école", tidyLoose))));
+  if(store.school || store.file) card.append(el("div",{className:"toolbar"}, btn("Fermer", () => { store.home = false; renderSchools(); })));
+  else card.append(el("p",{className:"hint"}, el("a",{href:"#",textContent:"Continuer sans ouvrir d'école",onclick:e => { e.preventDefault(); store.home = false; renderSchools(); }})));
+  home.replaceChildren(card);
+}
+async function initSchools(){
+  renderSchools();
+  if(!hasFS()) return;
+  store.root = await kv("root") || null;
+  if(!store.root){ renderSchools(); return; }
+  try{ store.perm = await store.root.queryPermission({mode:"readwrite"}) === "granted"; }catch(e){ store.perm = false; }
+  renderSchools();
+  if(store.perm) await refreshSchools();
+}
+
+/* Boutons Enregistrer / Rouvrir / Exporter */
+function exportCopy(){
+  snapshot();
+  const url = URL.createObjectURL(new Blob([payload()], {type:"application/json"}));
+  el("a",{href:url,download:"organigramme-" + (folderName(state.schoolName) || "ecole") + ".json"}).click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+async function saveButton(){
+  snapshot();
+  if(store.school || store.file){
+    const label = where();
+    if(await saveCurrent()) toast("✓ " + label + " : enregistré à " + now());
+    else toast("⚠ " + label + " : enregistrement impossible. Réessaie.", true);
+    return;
+  }
+  if(connected()) return newSchool(true);
+  if(typeof window.showSaveFilePicker === "function"){
+    let h;
+    try{ h = await window.showSaveFilePicker({id:"organigramme-fichier", startIn:"downloads", suggestedName:"organigramme-" + (folderName(state.schoolName) || "ecole") + ".json", types:JSON_TYPES}); }catch(e){ picked("enregistrement", e); return; }
+    store.file = h;
+    return saveCurrent();
+  }
+  exportCopy();
+  dirty = false;
+  setStatus("Copie téléchargée à " + now() + ".");
+}
+async function openButton(){
+  if(typeof window.showOpenFilePicker !== "function"){ $("#load").click(); return; }
+  let h;
+  try{ [h] = await window.showOpenFilePicker({id:"organigramme-fichier", startIn:store.root || "downloads", types:JSON_TYPES}); }catch(e){ picked("ouverture du fichier", e); return; }
+  if(!connected()){
+    let res;
+    try{ res = clean(JSON.parse(await (await h.getFile()).text())); }catch(e){ alert("Ce fichier n'est pas une sauvegarde valide."); return; }
+    if(!await leaveCurrent()) return;
+    store.school = ""; store.dir = null; store.file = h; store.home = false;
+    loadDoc(res); renderSchools();
+    setStatus(where() + " ouvert. « Enregistrer » écrira dans ce même fichier.");
+    return;
+  }
+  const path = await store.root.resolve(h);
+  if(path && path.length === 2 && /\.json$/i.test(path[1])){ await openSchool(path[0]); return; }
+  if(path && path.length === 1){ await refreshSchools(); await tidyLoose(); return; }
+  let p;
+  try{ p = await readLoose(h); }catch(e){ alert("Ce fichier n'est pas une sauvegarde valide."); return; }
+  if(!p) return;
+  if(!confirm("Ranger cet organigramme dans le dossier d'école « " + p.name + " » et l'ouvrir ?\n(Le fichier choisi n'est pas modifié. Si l'école a déjà un organigramme, le plus récent est gardé.)")) return;
+  if(store.school || store.file) await saveCurrent(); else if(!leaveFree()) return;
+  let dir;
+  try{ dir = await placeInSchool(p.name, payload(p.res.state, p.res.photos), p.mtime); }catch(e){ lost(e); alert("Impossible de ranger ce fichier."); return; }
+  await refreshSchools();
+  await openDir(dir, p.name, false, true);
+}
+
+buildPanel();
+{
+  let ui = {L:22, tint:"zinc"};
+  try{ const u = JSON.parse(localStorage.getItem("organigramme-ui")); if(u && Number.isFinite(u.L)) ui = {L:Math.min(100,Math.max(0,u.L)), tint:String(u.tint)}; }catch(e){}
+  applyUi(ui.L, ui.tint);
+  $("#uiLight").oninput = () => applyUi(Number($("#uiLight").value), $("#uiTint").value);
+  $("#uiTint").onchange = () => applyUi(Number($("#uiLight").value), $("#uiTint").value);
+}
+$("#addPole").onclick = () => {
+  const p = PALETTES.Vive;
+  const np = pole("Nouveau pôle", p[state.poles.length % p.length], "Responsable", "");
+  state.poles.push(np); openPoles.add(np.id);
+  rebuild();
+};
+$("#addPoleType").append(...POLE_TYPES.map((t,i) => el("option",{value:String(i),textContent:t.name})));
+$("#addPoleType").onchange = e => {
+  const t = POLE_TYPES[Number(e.target.value)]; e.target.value = "";
+  if(!t) return;
+  const po = t.make();
+  // Même couleur que dans le style commun (« gardienne » et « gardiennes » comptent pour le même pôle).
+  const cols = store.style && store.style.poleColors || {}, key = t.name.toLowerCase();
+  const c = cols[key] || cols[key.replace(/s$/,"")] || cols[key + "s"];
+  if(typeof c === "string" && /^#[0-9a-f]{6}$/i.test(c)) po.color = c;
+  state.poles.push(po); openPoles.add(po.id);
+  rebuild();
+};
+$("#undo").onclick = undo;
+$("#redo").onclick = redo;
+/* Le PDF proposé porte le nom de l'école et de la présentation, ex. « École X - Colonnes ».
+   Chrome reprend le titre de la page comme nom de fichier ; on le remet ensuite. */
+const LAYOUT_NAMES = {round:"En rond", columns:"Colonnes", photos:"Trombinoscope", planning:"Planning des horaires"};
+const BASE_TITLE = document.title;
+function pdfName(){
+  const school = store.school || (state.schoolName.trim() && state.schoolName !== defaults().schoolName ? state.schoolName.trim() : "Organigramme");
+  const cmp = state.layout === "planning" ? cmpTarget() : null;
+  const ptag = cmp !== null ? periodName(state.period) + " et " + periodName(cmp) : state.period ? periodName(state.period) : "";
+  return String(school + " - " + (LAYOUT_NAMES[state.layout] || "Organigramme") + (ptag ? " - " + ptag : ""))
+    .replace(/[<>:"/\\|?*\u0000-\u001f]/g, " ").replace(/\s+/g, " ").trim().replace(/[. ]+$/, "").slice(0, 150);
+}
+/* Le nom du PDF part aussi dans le presse-papier : avec « Microsoft Print to PDF » (qui ne le reprend pas), il suffit de coller. */
+function copyText(txt){
+  const t = el("textarea",{value:txt,readOnly:true});
+  t.style.cssText = "position:fixed;left:-9999px;top:0;opacity:0";
+  document.body.append(t); t.select();
+  let ok = false;
+  try{ ok = document.execCommand("copy"); }catch(e){}
+  t.remove();
+  if(!ok && navigator.clipboard) navigator.clipboard.writeText(txt).catch(() => {});
+  return ok;
+}
+$("#print").onclick = () => {
+  clearTimeout(rTimer); document.title = pdfName(); render(true);
+  const copied = copyText(document.title);
+  toast((copied ? "Nom copié : « " + document.title + " ». Avec « Microsoft Print to PDF », colle-le (Ctrl+V)." : "PDF : « " + document.title + " ».")
+    + (store.school ? " Dossier : Organigrammes › " + store.school : ""));
+  window.print();
+};
+window.addEventListener("beforeprint", () => { document.title = pdfName(); render(true); });
+window.addEventListener("afterprint", () => { document.title = BASE_TITLE; render(false); });
+$("#save").onclick = saveButton;
+$("#open").onclick = openButton;
+$("#export").onclick = exportCopy;
+$("#load").onchange = e => {
+  const file = e.target.files[0];
+  e.target.value = "";
+  if(!file) return;
+  file.text().then(t => {
+    const res = clean(JSON.parse(t));
+    if(!leaveFree()) return;
+    store.file = null;
+    loadDoc(res);
+    setStatus("Fichier ouvert. « Enregistrer » téléchargera une copie à jour.");
+  }).catch(() => alert("Ce fichier n'est pas une sauvegarde valide."));
+};
+$("#reset").onclick = () => {
+  if(!confirm("Effacer tous les noms et réglages" + (store.school ? " de l'école « " + store.school + " »" : "") + " ? (Tu pourras annuler avec Ctrl+Z.)")) return;
+  state = defaults();
+  if(store.school) state.schoolName = store.school;
+  syncControls(); buildEditor(); render(false); snapshot(); touched();
+};
+window.addEventListener("keydown", e => {
+  if(!(e.ctrlKey || e.metaKey)) return;
+  const k = e.key.toLowerCase();
+  if(k === "s"){ e.preventDefault(); saveButton(); }
+  else if(k === "z" && !e.shiftKey){ e.preventDefault(); undo(); }
+  else if(k === "y" || (k === "z" && e.shiftKey)){ e.preventDefault(); redo(); }
+}, true);
+window.addEventListener("beforeunload", e => { if(dirty){ e.preventDefault(); e.returnValue = ""; } });
+window.addEventListener("resize", zoom);
+
+syncControls(); buildEditor(); render(false); snapshot();
+window.addEventListener("unhandledrejection", e => oops("erreur inattendue", e.reason));
+window.addEventListener("error", e => { if(e.error) oops("erreur inattendue", e.error); });
+initSchools();
+</script>
+</body>
+</html>
