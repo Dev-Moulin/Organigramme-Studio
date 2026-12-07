@@ -299,7 +299,7 @@ button.on{color:var(--fg);border-color:var(--ring);background:var(--accent)}
   <div class="top">
     <h1>Organigramme</h1>
     <div class="actions">
-      <button id="save" title="Enregistrer dans l'école ou le fichier en cours (Ctrl+S)">Enregistrer</button>
+      <button id="save" title="Enregistrer dans la structure ou le fichier en cours (Ctrl+S)">Enregistrer</button>
       <button class="primary" id="print" title="Imprimer, ou choisir « Enregistrer au format PDF » dans la fenêtre d'impression">Imprimer / PDF</button>
     </div>
     <div class="toolbar">
@@ -368,7 +368,7 @@ const FONTS = [
   ["system-ui, 'Segoe UI', Arial, sans-serif","Moderne"],
   ["Georgia, 'Times New Roman', serif","Classique"],
   ["'Trebuchet MS', Verdana, sans-serif","Douce"],
-  ["'Comic Sans MS', 'Comic Neue', 'Chalkboard SE', cursive","École (manuscrite)"]
+  ["'Comic Sans MS', 'Comic Neue', 'Chalkboard SE', cursive","Manuscrite"]
 ];
 const SIZES = {"A4 landscape":[1122,793],"A4 portrait":[793,1122],"A3 landscape":[1587,1122],"A3 portrait":[1122,1587]};
 const LAYOUTS = ["round","columns","photos","planning"];
@@ -379,12 +379,12 @@ const person = role => ({id:uid(),name:"",role:role || "",info:"",photo:""});
 /* leadRole === null : pôle sans responsable (les agents sont reliés directement à la bulle du pôle). */
 const pole = (name,color,leadRole,agentRole,nAgents = 2) => ({id:uid(),name,color,len1:null,len2:null,
   leads:leadRole === null ? [] : [person(leadRole)], agents:Array.from({length:nAgents}, () => person(agentRole))});
-/* Pôles types : ceux de toute nouvelle école, et ceux du menu « Ajouter un pôle existant ». */
+/* Pôles types : ceux de toute nouvelle structure, et ceux du menu « Ajouter un pôle existant ». */
 const POLE_TYPES = [
-  {name:"Restauration", make:() => pole("Restauration","#ea580c","Responsable d'Office","Agent de restauration")},
-  {name:"ATSEM", make:() => pole("ATSEM","#0891b2","Référent ATSEM","ATSEM")},
-  {name:"Entretien", make:() => pole("Entretien","#80ceff",null,"Entretien")},
-  {name:"Gardiennes", make:() => pole("Gardiennes","#16a34a","Gardienne","Gardienne",0)}
+  {name:"Direction", make:() => pole("Direction","#2563eb","Directeur","Assistant",1)},
+  {name:"Administration", make:() => pole("Administration","#7c3aed","Responsable administratif","Agent administratif")},
+  {name:"Équipe technique", make:() => pole("Équipe technique","#16a34a","Responsable technique","Technicien")},
+  {name:"Accueil", make:() => pole("Accueil","#ea580c",null,"Agent d'accueil")}
 ];
 const defaults = () => ({
   layout:"round", paper:"A4 landscape",
@@ -394,9 +394,9 @@ const defaults = () => ({
   shOn:false, shX:0, shY:4, shBlur:12, shSpread:0, shColor:"#000000", shOpacity:20,
   lnStyle:"curve", lnWidth:2.5, lnDash:"solid", lnColorMode:"pole", lnColor:"#6b7280",
   fsTitle:30, fsPole:16, fsName:14, fsRole:12, avatars:true, phShape:"circle", phSize:36,
-  schoolName:"Nom de l'école", schoolColor:"#374151", logo:"", showName:true, centerShape:"circle", centerW:150, centerH:70, centerRadius:16, fsSchool:18, logoSize:55,
+  schoolName:"Nom de la structure", schoolColor:"#374151", logo:"", showName:true, centerShape:"circle", centerW:150, centerH:70, centerRadius:16, fsSchool:18, logoSize:55,
   bgImg:"", bgFit:"cover", bgOpacity:100,
-  title:"Notre équipe", subtitle:"Année scolaire 2026-2027", note:"",
+  title:"Notre équipe", subtitle:"Organigramme 2026", note:"",
   poles:POLE_TYPES.map(t => t.make()),
   pageMargin:32, showWeek:true, weekPos:"below", weekStyle:"cols", weekSize:100, weekTextSize:100, weekText:true, hAuto:"auto", hStart:7, hEnd:19, planRow:28, planDayW:120, planAll:true, planFill:true,
   periods:[], period:"", planCompare:"",
@@ -411,7 +411,7 @@ const SPEC = [
     {t:"range",k:"pageMargin",l:"Marge blanche autour de la page",min:6,max:60,step:2,u:" px"}
   ]],
   ["Disposition et longueurs des traits", true, [
-    {t:"range",k:"L1",l:"Longueur école → responsables",min:10,max:300,step:5,u:" px"},
+    {t:"range",k:"L1",l:"Longueur structure → responsables",min:10,max:300,step:5,u:" px"},
     {t:"range",k:"L2",l:"Longueur responsables → agents",min:10,max:300,step:5,u:" px"},
     {t:"range",k:"angle",l:"Angle de départ",min:0,max:355,step:5,u:"°",show:s => s.layout === "round"},
     {t:"range",k:"perRound",l:"Agents par rangée",min:1,max:12,step:1,u:"",show:s => s.layout === "round"},
@@ -475,8 +475,8 @@ const SPEC = [
     {t:"select",k:"phShape",l:"Forme des photos",o:[["circle","Ronde"],["rounded","Arrondie"],["square","Carrée"]],show:s => s.avatars},
     {t:"range",k:"phSize",l:"Taille des photos",min:20,max:100,step:2,u:" px",show:s => s.avatars}
   ]],
-  ["École (centre)", false, [
-    {t:"text",k:"schoolName",l:"Nom de l'école"},
+  ["Structure (centre)", false, [
+    {t:"text",k:"schoolName",l:"Nom de la structure"},
     {t:"color",k:"schoolColor",l:"Couleur"},
     {t:"color",k:"schoolText",l:"Couleur du texte"},
     {t:"select",k:"centerShape",l:"Forme",o:[["circle","Rond"],["card","Comme les autres cases"],["custom","Arrondi personnalisé"]]},
@@ -484,7 +484,7 @@ const SPEC = [
     {t:"range",k:"centerH",l:"Hauteur",min:36,max:420,step:2,u:" px",show:s => s.centerShape !== "circle"},
     {t:"range",k:"centerRadius",l:"Arrondi",min:0,max:210,step:1,u:" px",show:s => s.centerShape === "custom"},
     {t:"range",k:"fsSchool",l:"Taille du nom",min:10,max:44,step:1,u:" px"},
-    {t:"image",k:"logo",l:"Logo (dans la case de l'école)",mode:"logo"},
+    {t:"image",k:"logo",l:"Logo (dans la case de la structure)",mode:"logo"},
     {t:"range",k:"logoSize",l:"Taille du logo",min:15,max:95,step:1,u:" %",show:s => !!s.logo},
     {t:"check",k:"showName",l:"Afficher le nom avec le logo",show:s => !!s.logo}
   ]],
@@ -568,9 +568,9 @@ const hmShort = m => Math.floor(m/60) + "h" + (m % 60 ? String(m % 60).padStart(
 const toMin = v => { const m = /^(\d{1,2}):(\d{2})$/.exec(v || ""); return m ? Number(m[1])*60 + Number(m[2]) : null; };
 const toTime = m => String(Math.floor(m/60)).padStart(2,"0") + ":" + String(m % 60).padStart(2,"0");
 const hasSched = p => !!(p.sched && p.sched.days.some(Boolean));
-/* Périodes (vacances…) : "" = période scolaire. p.per[id] absent = même horaire qu'en période scolaire ; {off:true} = ne travaille pas. */
+/* Périodes (vacances…) : "" = période habituelle. p.per[id] absent = même horaire qu'en période habituelle ; {off:true} = ne travaille pas. */
 const OFF = Object.freeze({days:Object.freeze([null,null,null,null,null]), pct:"", off:true});
-const periodName = id => id ? ((state.periods.find(x => x.id === id) || {}).name || "Période") : "Période scolaire";
+const periodName = id => id ? ((state.periods.find(x => x.id === id) || {}).name || "Période") : "Période habituelle";
 /* Chaque personne : « pole » = suit l'horaire du pôle (par défaut), « own » = horaire personnel, « none » = sans horaire.
    Les fichiers d'avant (horaire saisi, pas de mode) sont lus comme « horaire personnel ». */
 const modeOf = p => p.mode === "own" || p.mode === "none" || p.mode === "pole" ? p.mode : p.sched && (hasSched(p) || p.sched.pct) ? "own" : "pole";
@@ -586,7 +586,7 @@ function baseSched(p, po){
   if(poleHas(po)) return {days:po.sched.days, pct};
   return pct ? {days:blankDays(), pct} : undefined;
 }
-/* Ordre : réglage de la personne pour cette période, sinon règle du pôle pour cette période, sinon horaire scolaire. */
+/* Ordre : réglage de la personne pour cette période, sinon règle du pôle pour cette période, sinon horaire habituel. */
 function effSched(p, po, pid){
   const base = baseSched(p, po);
   if(!pid) return base;
@@ -702,7 +702,7 @@ const edge = (w,h,u) => Math.min(u.x ? w/2/Math.abs(u.x) : Infinity, u.y ? h/2/M
 const len1 = po => po.len1 === null ? state.L1 : po.len1;
 const len2 = po => po.len2 === null ? state.L2 : po.len2;
 
-/* Pôle relais (state.hub) : l'école n'est reliée qu'à ce pôle, et les autres pôles partent de lui. */
+/* Pôle relais (state.hub) : la structure n'est reliée qu'à ce pôle, et les autres pôles partent de lui. */
 const hubOf = poles => poles.findIndex(g => g.po.id === state.hub);
 function layoutRound(poles, add, links){
   const s = state;
@@ -719,7 +719,7 @@ function layoutRound(poles, add, links){
     return {po,B,F,A};
   });
   const hi = hubOf(poles), H = hi < 0 ? null : groups[hi];
-  // Centre de l'étoile : l'école, ou le pôle relais (l'école devient alors une branche, placée en haut).
+  // Centre de l'étoile : la structure, ou le pôle relais (la structure devient alors une branche, placée en haut).
   const C = H ? H.B : S;
   const ring = H ? [{po:H.po, B:S, F:null, A:[], school:true},
                     ...(H.F || H.A.length ? [{po:H.po, B:null, F:H.F, A:H.A}] : []),
@@ -930,7 +930,7 @@ function layoutColumns(poles, add, links, tiles){
     return {po,B,F,A,cols,bw,bottom:Math.max(B.y + B.h, y - (A.length ? s.gap : 0))};
   };
   const hi = hubOf(poles);
-  // Pôle relais : sous l'école, au-dessus des autres colonnes.
+  // Pôle relais : sous la structure, au-dessus des autres colonnes.
   const H = hi < 0 ? null : column(poles[hi], 0, S.h + len1(poles[hi].po));
   const base = H ? H.bottom : S.h;
   const groups = [];
@@ -1249,7 +1249,7 @@ function control(it){
   return wrap;
 }
 /* Onglet « Mise en page » : sections fermées au départ, dans l'ordre d'usage ; les réglages rares à part. */
-const PANEL_ORDER = ["Format", "Horaires", "Disposition et longueurs des traits", "École (centre)", "Titres et logo", "Textes et photos", "Cases et couleurs", "Traits"];
+const PANEL_ORDER = ["Format", "Horaires", "Disposition et longueurs des traits", "Structure (centre)", "Titres et logo", "Textes et photos", "Cases et couleurs", "Traits"];
 const ADVANCED = ["Ombre", "Fond de page"];
 function buildPanel(){
   const section = title => {
@@ -1399,7 +1399,7 @@ function daysEditor(sc, head, clearLabel, ask, clear, noPct){
   box.append(el("div",{className:"row wrap"}, action(clearLabel,"",() => { if(!ask || confirm(ask)){ clear(); rebuild(); } })));
   return box;
 }
-/* Une personne sur deux lignes : [photo] nom · rôle / classe-jours · ↑ ↓ ✕ */
+/* Une personne sur deux lignes : [photo] nom · rôle / infos · ↑ ↓ ✕ */
 function personEditor(p, list, j, movable, po){
   const file = el("input",{type:"file",accept:"image/*",hidden:true});
   file.onchange = () => { const f = file.files[0]; if(f) readImage(f, "photo", id => { p.photo = id; rebuild(); }); file.value = ""; };
@@ -1410,7 +1410,7 @@ function personEditor(p, list, j, movable, po){
   const pid = state.period, m = modeOf(p), v = asPeriod(p, pid, po), off = !!(v.sched && v.sched.off), sc = hasSched(v), open = openSched.has(p.id);
   // « Suit » = rien de propre à cette personne : bandeau en pointillés. Une exception (horaire perso, changement) : bandeau plein.
   const mine = pid ? !!(p.per && p.per[pid]) : m === "own";
-  const from = pid ? (mine ? "" : po.per && po.per[pid] ? "Comme le pôle : " : "Comme en période scolaire : ") : m === "own" ? "Horaire personnel : " : "Horaire du pôle : ";
+  const from = pid ? (mine ? "" : po.per && po.per[pid] ? "Comme le pôle : " : "Comme en période habituelle : ") : m === "own" ? "Horaire personnel : " : "Horaire du pôle : ";
   const sumText = off ? "Ne travaille pas pendant « " + periodName(pid) + " »"
     : sc ? from + schedText(v.sched) + (v.sched.pct ? " · " + v.sched.pct : "")
     : m === "none" && poleHas(po) ? "Sans horaire" : "";
@@ -1418,7 +1418,7 @@ function personEditor(p, list, j, movable, po){
   const toggle = () => { if(openSched.has(p.id)) openSched.delete(p.id); else openSched.add(p.id); rebuild(); };
   return el("div",{className:"person-edit" + (sc ? " hassched" : "")},
     el("div",{className:"row"}, thumb, f("Prénom Nom","name","pn"), f("Rôle","role","pr")),
-    el("div",{className:"row"}, f("Classe, jours…","info","pi"),
+    el("div",{className:"row"}, f("Infos, jours…","info","pi"),
       (() => { const b = action("🕒", sc ? "Horaires saisis : cliquer pour les modifier" : "Ajouter des horaires", toggle);
         b.classList.add("clk"); if(sc || off) b.classList.add("has"); if(open) b.classList.add("on"); return b; })(),
       pic ? action("⊘","Retirer la photo",() => { p.photo = ""; rebuild(); }) : null,
@@ -1445,14 +1445,14 @@ function poleSchedBox(po){
       el("small",{textContent:all.length ? "suivi par " + followers + "/" + all.length + (own ? " · " + plural(own, "exception") : "") : ""})));
   let text;
   if(!pid) text = poleHas(po) ? schedText(po.sched) : "";
-  else { const v = po.per && po.per[pid]; text = v ? (v.off ? "Pôle fermé pendant « " + periodName(pid) + " »" : periodName(pid) + " : " + schedText(v)) : poleHas(po) ? "Comme en période scolaire : " + schedText(po.sched) : ""; }
+  else { const v = po.per && po.per[pid]; text = v ? (v.off ? "Pôle fermé pendant « " + periodName(pid) + " »" : periodName(pid) + " : " + schedText(v)) : poleHas(po) ? "Comme en période habituelle : " + schedText(po.sched) : ""; }
   if(!open) box.append(el("button",{type:"button",className:"schedsum" + (text ? "" : " same"),title:"Régler l'horaire du pôle",onclick:toggle},
     el("span",{className:"si",textContent:!text ? "＋" : /^Pôle fermé/.test(text) ? "⛔" : "🕒"}), el("span",{textContent:text || "Saisir l'horaire commun à tout le pôle"})));
   else {
     if(!pid) box.append(daysEditor(po.sched || (po.sched = {days:blankDays(), pct:""}), [], "Effacer l'horaire du pôle", "Effacer l'horaire du pôle ? Les personnes qui le suivent n'auront plus d'horaire.", () => { delete po.sched; }, true));
-    else box.append(periodChoice(po, pid, ["Comme en période scolaire", "Horaire différent", "Pôle fermé (personne ne travaille)"], poleHas(po) ? po.sched : null, null,
+    else box.append(periodChoice(po, pid, ["Comme en période habituelle", "Horaire différent", "Pôle fermé (personne ne travaille)"], poleHas(po) ? po.sched : null, null,
       {off:"Sur cette période, tout le pôle est noté « ne travaille pas », sauf les personnes changées une par une.",
-       same:poleHas(po) ? "Horaire scolaire du pôle : " + schedText(po.sched) : "Le pôle n'a pas d'horaire scolaire."}, "Revenir à l'horaire scolaire"));
+       same:poleHas(po) ? "Horaire habituel du pôle : " + schedText(po.sched) : "Le pôle n'a pas d'horaire habituel."}, "Revenir à l'horaire habituel"));
     box.append(el("div",{className:"row"}, action("Fermer","",toggle)));
   }
   return box;
@@ -1460,12 +1460,12 @@ function poleSchedBox(po){
 /* Pôles repliables : fermés au départ ; ceux qu'on ouvre restent ouverts quand l'éditeur est reconstruit. */
 const openPoles = new Set();
 const plural = (n, w) => n + " " + w + (n > 1 ? "s" : "");
-const PERIOD_TYPES = ["Vacances de la Toussaint", "Vacances de Noël", "Vacances d'hiver", "Vacances de printemps", "Vacances d'été"];
+const PERIOD_TYPES = ["Vacances d'été", "Vacances d'hiver", "Fêtes de fin d'année", "Haute saison", "Basse saison"];
 function periodBlock(layoutTab){
   const s = state, box = $(layoutTab ? "#periodsLayout" : "#periodsPeople");
   box.replaceChildren(); box.classList.toggle("on", !!s.period);
   const sel = el("select",{title:"Période dont on voit et modifie les horaires"});
-  sel.append(el("option",{value:"",textContent:"Période scolaire"}), ...s.periods.map(x => el("option",{value:x.id,textContent:x.name})));
+  sel.append(el("option",{value:"",textContent:"Période habituelle"}), ...s.periods.map(x => el("option",{value:x.id,textContent:x.name})));
   sel.value = s.period;
   sel.onchange = () => { s.period = sel.value; if(s.planCompare && cmpTarget() === null && s.planCompare !== "school") s.planCompare = ""; rebuild(); };
   const rename = () => { const x = s.periods.find(x => x.id === s.period); const n = (prompt("Nouveau nom de la période :", x.name) || "").trim().slice(0, 60); if(n){ x.name = n; rebuild(); } };
@@ -1490,7 +1490,7 @@ function periodBlock(layoutTab){
       if(!n) return;
       if(s.periods.length >= 20){ alert("20 périodes au maximum."); return; }
       const id = uid(); s.periods.push({id, name:n}); s.period = id;
-      rebuild(); toast("Période « " + n + " » ajoutée : chacun garde son horaire scolaire tant que tu ne changes rien.");
+      rebuild(); toast("Période « " + n + " » ajoutée : chacun garde son horaire habituel tant que tu ne changes rien.");
     };
     box.append(el("div",{className:"row"}, add),
       el("p",{className:"hint",textContent:s.period
@@ -1499,7 +1499,7 @@ function periodBlock(layoutTab){
   } else if(s.periods.length){
     const cmp = el("select",{title:"Mettre une deuxième période à côté sur le planning"});
     cmp.append(el("option",{value:"",textContent:"Planning : une seule période"}),
-      ...[["school","Période scolaire"], ...s.periods.map(x => [x.id, x.name])].filter(([v]) => (v === "school" ? "" : v) !== s.period)
+      ...[["school","Période habituelle"], ...s.periods.map(x => [x.id, x.name])].filter(([v]) => (v === "school" ? "" : v) !== s.period)
         .map(([v, t]) => el("option",{value:v,textContent:"Côte à côte avec : " + t})));
     cmp.value = cmpTarget() === null ? "" : s.planCompare;
     cmp.onchange = () => { s.planCompare = cmp.value; if(cmp.value && s.layout !== "planning") togglePlanning(); else changed(); buildEditor(); };
@@ -1544,7 +1544,7 @@ function buildEditor(){
     const agents = group("agents", "👥", "Agents", po.agents.length, manual ? "ordre de saisie" : "triés par ordre alphabétique");
     if(!po.agents.length) agents.append(el("p",{className:"hint",textContent:"Aucun agent pour l'instant."}));
     po.agents.forEach((p,j) => agents.append(personEditor(p, po.agents, j, manual, po)));
-    agents.append(el("div",{className:"row add"}, action("+ Ajouter un agent","",() => { po.agents.push(person(po.agents[0] ? po.agents[0].role : /gardien/i.test(po.name) ? "Gardienne" : /entretien/i.test(po.name) ? "Entretien" : "")); openPoles.add(po.id); rebuild(); })));
+    agents.append(el("div",{className:"row add"}, action("+ Ajouter un agent","",() => { po.agents.push(person(po.agents[0] ? po.agents[0].role : "")); openPoles.add(po.id); rebuild(); })));
     inner.append(poleSchedBox(po), leads, agents);
     const opts = el("div",{className:"opts"});
     const own = el("input",{type:"checkbox",checked:po.len1 !== null});
@@ -1553,10 +1553,10 @@ function buildEditor(){
       rebuild();
     };
     opts.append(el("label",{className:"ctl check"}, own, "Longueurs de traits propres à ce pôle"));
-    if(po.len1 !== null) opts.append(lengthSlider(po,"len1","École → responsables"), lengthSlider(po,"len2","Responsables → agents"));
+    if(po.len1 !== null) opts.append(lengthSlider(po,"len1","Structure → responsables"), lengthSlider(po,"len2","Responsables → agents"));
     const hub = el("input",{type:"checkbox",checked:state.hub === po.id});
     hub.onchange = () => { state.hub = hub.checked ? po.id : ""; rebuild(); };
-    opts.append(el("label",{className:"ctl check",title:"L'école n'est reliée qu'à ce pôle, et les autres pôles partent de lui"}, hub, "Pôle relais : les autres pôles partent de lui"));
+    opts.append(el("label",{className:"ctl check",title:"La structure n'est reliée qu'à ce pôle, et les autres pôles partent de lui"}, hub, "Pôle relais : les autres pôles partent de lui"));
     inner.append(opts);
     root.append(box);
   });
@@ -1645,7 +1645,7 @@ function clean(data){
   return {state:d, photos:pics};
 }
 
-/* ---------- Enregistrement : chaque école a son dossier dans « Organigrammes » ---------- */
+/* ---------- Enregistrement : chaque structure a son dossier dans « Organigrammes » ---------- */
 const hasFS = () => typeof window.showDirectoryPicker === "function";
 const FILE = "organigramme.json" /* ancien nom, encore lu */, STYLE_FILE = "style-commun.json", OLD_DIR = "anciennes-sauvegardes";
 const NOT_SCHOOL = /^(logos?|images?|style)$/i;
@@ -1653,15 +1653,15 @@ const NOT_STYLE = new Set(["schoolName", "logo", "note"]);
 const JSON_TYPES = [{description:"Organigramme", accept:{"application/json":[".json"]}}];
 const store = {root:null, perm:false, school:"", dir:null, outside:false, list:[], loose:[], file:null, style:null, home:true};
 let ver = 0, saveTimer, saving = Promise.resolve();
-const payload = (st = state, ph = photos) => JSON.stringify({app:"organigramme-ecole", v:3, state:st, photos:referencedPhotos(st, ph)});
+const payload = (st = state, ph = photos) => JSON.stringify({app:"organigramme", v:3, state:st, photos:referencedPhotos(st, ph)});
 const now = () => new Date().toLocaleTimeString("fr-FR", {hour:"2-digit", minute:"2-digit"});
-const where = () => store.school ? "École « " + store.school + " »" : store.file ? "Fichier « " + store.file.name + " »" : "";
+const where = () => store.school ? "Structure « " + store.school + " »" : store.file ? "Fichier « " + store.file.name + " »" : "";
 const hasPeople = () => state.poles.some(po => [...po.leads, ...po.agents].some(named));
 const connected = () => !!(store.root && store.perm);
 const sameName = (a, b) => a.localeCompare(b, "fr", {sensitivity:"base"}) === 0;
 function folderName(n){
   let f = String(n).replace(/[<>:"/\\|?*\u0000-\u001f]/g, " ").replace(/\s+/g, " ").trim().replace(/[. ]+$/, "").slice(0, 80);
-  if(/^(con|prn|aux|nul|com\d|lpt\d)$/i.test(f)) f += " (école)";
+  if(/^(con|prn|aux|nul|com\d|lpt\d)$/i.test(f)) f += " (structure)";
   return f;
 }
 function setStatus(t, err){
@@ -1734,7 +1734,7 @@ async function readJson(dir, name){
   const f = await fileIn(dir, name);
   return f ? JSON.parse(await f.text()) : null;
 }
-/* Le fichier d'une école porte le nom de son dossier : « <école>\<école>.json ». */
+/* Le fichier d'une structure porte le nom de son dossier : « <structure>\<structure>.json ». */
 const schoolFile = name => name + ".json";
 async function findSchoolFile(dir, name){
   for(const n of [schoolFile(name), FILE]){ const f = await fileIn(dir, n); if(f) return f; }
@@ -1812,14 +1812,14 @@ function loadDoc(res){
   saveUi(store.school || store.file ? "saved" : "idle");
 }
 
-/* Style commun : tous les réglages sauf le nom, le logo de l'école et la note ; plus les couleurs des pôles par nom. */
+/* Style commun : tous les réglages sauf le nom, le logo de la structure et la note ; plus les couleurs des pôles par nom. */
 const styleKeys = () => SPEC.flatMap(([, , items]) => items).filter(it => it.k && !NOT_STYLE.has(it.k)).map(it => it.k);
 function currentStyle(){
   const style = {}, pics = {}, poleColors = {};
   for(const k of styleKeys()) style[k] = state[k];
   for(const k of ["bgImg", "pageLogo"]) if(style[k] && photos[style[k]]) pics[style[k]] = photos[style[k]];
   for(const po of state.poles) if(po.name.trim()) poleColors[po.name.trim().toLowerCase()] = po.color;
-  return {app:"organigramme-ecole", kind:"style", v:1, from:store.school, style, poleColors, photos:pics};
+  return {app:"organigramme", kind:"style", v:1, from:store.school, style, poleColors, photos:pics};
 }
 function withStyle(res, sty){
   const style = {};
@@ -1848,7 +1848,7 @@ async function leaveCurrent(){
   return leaveFree();
 }
 
-/* Ouvrir une école : par son nom (dossier dans Organigrammes) ou par un dossier choisi. */
+/* Ouvrir une structure : par son nom (dossier dans Organigrammes) ou par un dossier choisi. */
 async function openDir(dir, name, outside, skipSave){
   if(!skipSave && !await leaveCurrent()){ renderSchools(); return false; }
   let res, isNew = false;
@@ -1857,7 +1857,7 @@ async function openDir(dir, name, outside, skipSave){
     if(d) res = clean(d); else { res = fresh(name); isNew = true; }
   }catch(err){
     lost(err);
-    alert("Le fichier de l'école « " + name + " » ne peut pas être lu. Il n'a pas été modifié.");
+    alert("Le fichier de la structure « " + name + " » ne peut pas être lu. Il n'a pas été modifié.");
     renderSchools();
     return false;
   }
@@ -1871,25 +1871,25 @@ async function openDir(dir, name, outside, skipSave){
 async function openSchool(name){
   let dir;
   try{ dir = await store.root.getDirectoryHandle(name); }
-  catch(err){ lost(err); alert("Le dossier de l'école « " + name + " » n'existe plus."); await refreshSchools(); return; }
+  catch(err){ lost(err); alert("Le dossier de la structure « " + name + " » n'existe plus."); await refreshSchools(); return; }
   await openDir(dir, name, false);
 }
 async function newSchool(keep, given){
   if(!await ensureRoot()) return;
   let raw = given;
   if(raw === undefined){
-    raw = prompt("Nom de la nouvelle école :", keep && state.schoolName !== defaults().schoolName ? state.schoolName : "");
+    raw = prompt("Nom de la nouvelle structure :", keep && state.schoolName !== defaults().schoolName ? state.schoolName : "");
     if(raw === null) return;
   }
   const name = folderName(raw);
-  if(!name){ alert("Indique le nom de l'école (il sert aussi de nom de dossier)."); return; }
+  if(!name){ alert("Indique le nom de la structure (il sert aussi de nom de dossier)."); return; }
   const twin = store.list.find(n => sameName(n, name));
   if(twin){
-    if(confirm("L'école « " + twin + " » existe déjà. L'ouvrir ?")) await openSchool(twin);
+    if(confirm("La structure « " + twin + " » existe déjà. L'ouvrir ?")) await openSchool(twin);
     return;
   }
   if(!keep && !store.school && !store.file && (dirty || hasPeople()))
-    keep = confirm("Garder les personnes déjà saisies dans cette nouvelle école ?\n(OK = les garder, Annuler = partir d'un organigramme vide)");
+    keep = confirm("Garder les personnes déjà saisies dans cette nouvelle structure ?\n(OK = les garder, Annuler = partir d'un organigramme vide)");
   if(!keep && (store.school || store.file)) await saveCurrent();
   let res;
   if(keep){
@@ -1898,15 +1898,15 @@ async function newSchool(keep, given){
   } else res = fresh(String(raw).trim());
   let dir;
   try{ dir = await store.root.getDirectoryHandle(name, {create:true}); }
-  catch(err){ lost(err); alert("Impossible de créer le dossier de cette école."); return; }
+  catch(err){ lost(err); alert("Impossible de créer le dossier de cette structure."); return; }
   store.school = name; store.dir = dir; store.outside = false; store.file = null; store.home = false;
   kv("last", name);
   loadDoc(res);
   await refreshSchools();
   touched();
-  if(await saveCurrent()) toast("✓ École « " + name + " » créée et enregistrée");
+  if(await saveCurrent()) toast("✓ Structure « " + name + " » créée et enregistrée");
 }
-/* Renommer l'école ouverte : le navigateur ne sait pas renommer un dossier, donc on copie tout dans le nouveau
+/* Renommer la structure ouverte : le navigateur ne sait pas renommer un dossier, donc on copie tout dans le nouveau
    dossier, on y écrit « <nouveau nom>.json », on vérifie qu'il se relit, et seulement alors on supprime l'ancien. */
 async function copyDir(src, dst, skip = () => false){
   for await (const [n, e] of src.entries()){
@@ -1925,16 +1925,16 @@ async function moveSchool(from, to, data){
   return dst;
 }
 async function renameSchool(){
-  if(!store.school || store.outside || !connected()){ alert("Ouvre d'abord une école du dossier « Organigrammes » pour pouvoir la renommer."); return; }
+  if(!store.school || store.outside || !connected()){ alert("Ouvre d'abord une structure du dossier « Organigrammes » pour pouvoir la renommer."); return; }
   const old = store.school;
-  const raw = prompt("Nouveau nom de l'école « " + old + " » :\n(le dossier et le fichier .json prennent ce nom)", old);
+  const raw = prompt("Nouveau nom de la structure « " + old + " » :\n(le dossier et le fichier .json prennent ce nom)", old);
   if(raw === null) return;
   const name = folderName(raw);
-  if(!name){ alert("Indique le nouveau nom de l'école."); return; }
+  if(!name){ alert("Indique le nouveau nom de la structure."); return; }
   if(name === old && state.schoolName.trim() === raw.trim()) return;
   await refreshSchools();
   const twin = store.list.find(n => n !== old && sameName(n, name));
-  if(twin){ alert("Il existe déjà une école « " + twin + " ». Choisis un autre nom."); return; }
+  if(twin){ alert("Il existe déjà une structure « " + twin + " ». Choisis un autre nom."); return; }
   const shown = state.schoolName.trim();
   if(shown !== raw.trim() && (sameName(folderName(shown), old) || shown === defaults().schoolName || confirm("Le nom affiché au centre de l'organigramme est « " + shown + " ».\nLe remplacer aussi par « " + raw.trim() + " » ?"))){
     state.schoolName = raw.trim(); syncControls(); render(false); snapshot();
@@ -1957,7 +1957,7 @@ async function renameSchool(){
     kv("last", name);
     if(store.style && sameName(store.style.from || "", old)){ store.style.from = name; try{ await writeFile(await store.root.getFileHandle(STYLE_FILE), JSON.stringify(store.style)); }catch(e){} }
     setStatus(where() + " : renommée et enregistrée à " + now());
-    toast("✓ École renommée : « " + name + " »");
+    toast("✓ Structure renommée : « " + name + " »");
     renderSchools();
   } else {
     const m = ok && ok.message ? ok.message : String(ok);
@@ -1966,10 +1966,10 @@ async function renameSchool(){
     alert("Le renommage n'a pas abouti (" + m + ").\nVérifie dans le dossier Organigrammes : l'ancien dossier n'est supprimé que si la copie a réussi.");
   }
 }
-/* « Ouvrir une école » : on choisit le dossier de l'école, son organigramme s'ouvre. */
+/* « Ouvrir une structure » : on choisit le dossier de la structure, son organigramme s'ouvre. */
 async function browseSchool(){
   let h;
-  try{ h = await window.showDirectoryPicker({id:"ecole", mode:"readwrite", startIn:store.root || "downloads"}); }catch(e){ picked("ouverture du dossier de l'école", e); return; }
+  try{ h = await window.showDirectoryPicker({id:"structure", mode:"readwrite", startIn:store.root || "downloads"}); }catch(e){ picked("ouverture du dossier de la structure", e); return; }
   setStatus("Lecture du dossier « " + h.name + " »…");
   if(store.root && await store.root.isSameEntry(h)){ store.perm = true; await refreshSchools(); showHome(); return; }
   const path = store.root ? await store.root.resolve(h).catch(() => null) : null;
@@ -1982,10 +1982,10 @@ async function browseSchool(){
     showHome();
     return;
   }
-  alert("Le dossier « " + h.name + " » ne contient pas d'organigramme.\nChoisis le dossier d'une école (Organigrammes › nom de l'école), ou crée une nouvelle école.");
+  alert("Le dossier « " + h.name + " » ne contient pas d'organigramme.\nChoisis le dossier d'une structure (Organigrammes › nom de la structure), ou crée une nouvelle structure.");
 }
 
-/* Ranger les fichiers .json posés en vrac dans Organigrammes : chacun va dans le dossier de son école. */
+/* Ranger les fichiers .json posés en vrac dans Organigrammes : chacun va dans le dossier de sa structure. */
 async function placeInSchool(name, data, mtime){
   const dir = await store.root.getDirectoryHandle(name, {create:true});
   const cur = await findSchoolFile(dir, name);
@@ -1999,7 +1999,7 @@ async function readLoose(fh){
   const res = clean(JSON.parse(await file.text()));
   let school = res.state.schoolName.trim();
   if(!school || school === defaults().schoolName){
-    const r = prompt("Le fichier « " + fh.name + " » n'indique pas le nom de son école.\nDans quelle école faut-il le ranger ?\n(laisse vide pour ne pas le ranger)", "");
+    const r = prompt("Le fichier « " + fh.name + " » n'indique pas le nom de sa structure.\nDans quelle structure faut-il le ranger ?\n(laisse vide pour ne pas le ranger)", "");
     if(!r || !r.trim()) return null;
     school = r.trim(); res.state.schoolName = school;
   }
@@ -2016,7 +2016,7 @@ async function tidyLoose(){
   }
   if(!plan.length){ if(bad.length) alert("Ces fichiers ne sont pas des organigrammes lisibles. Ils restent où ils sont :\n" + bad.join("\n")); return; }
   if(!confirm("Ranger ces fichiers :\n\n" + plan.map(p => "• " + p.fname + "\n     →  dossier « " + p.name + " »").join("\n") +
-    "\n\nSi une école a déjà un organigramme, le plus récent est gardé et l'autre va dans son sous-dossier « " + OLD_DIR + " ». Rien n'est effacé.")) return;
+    "\n\nSi une structure a déjà un organigramme, le plus récent est gardé et l'autre va dans son sous-dossier « " + OLD_DIR + " ». Rien n'est effacé.")) return;
   plan.sort((a, b) => b.mtime - a.mtime);
   const done = [];
   for(const p of plan){
@@ -2025,16 +2025,16 @@ async function tidyLoose(){
   }
   await refreshSchools();
   if(store.school && !store.outside && done.some(p => p.name === store.school)) await openDir(store.dir, store.school, false, true);
-  alert(done.length + " fichier" + (done.length > 1 ? "s rangés" : " rangé") + " dans " + new Set(done.map(p => p.name)).size + " dossier(s) d'école." + (bad.length ? "\n\nNon rangés : " + bad.join(", ") : ""));
+  alert(done.length + " fichier" + (done.length > 1 ? "s rangés" : " rangé") + " dans " + new Set(done.map(p => p.name)).size + " dossier(s) de structure." + (bad.length ? "\n\nNon rangés : " + bad.join(", ") : ""));
 }
 
-/* Le dossier « Organigrammes » (qui contient les écoles) : demandé une seule fois, au premier besoin. */
+/* Le dossier « Organigrammes » (qui contient les structures) : demandé une seule fois, au premier besoin. */
 async function useRoot(h){
   if(!/organigramme/i.test(h.name)){
     let sub = null;
     try{ sub = await h.getDirectoryHandle("Organigrammes"); }catch(e){}
     if(sub) h = sub;
-    else if(confirm("Le dossier choisi s'appelle « " + h.name + " ».\nY créer un dossier « Organigrammes » pour ranger les écoles ?\n(Annuler = ranger les écoles directement dans « " + h.name + " »)"))
+    else if(confirm("Le dossier choisi s'appelle « " + h.name + " ».\nY créer un dossier « Organigrammes » pour ranger les structures ?\n(Annuler = ranger les structures directement dans « " + h.name + " »)"))
       h = await h.getDirectoryHandle("Organigrammes", {create:true});
   }
   store.root = h; store.perm = true;
@@ -2048,7 +2048,7 @@ async function useRoot(h){
 async function pickRoot(){
   let h;
   try{ h = await window.showDirectoryPicker({id:"organigrammes", mode:"readwrite", startIn:"downloads"}); }catch(e){ picked("choix du dossier Organigrammes", e); return false; }
-  setStatus("Dossier des écoles : « " + h.name + " »…");
+  setStatus("Dossier des structures : « " + h.name + " »…");
   await useRoot(h);
   return true;
 }
@@ -2068,7 +2068,7 @@ async function reconnect(){
 async function setCommonStyle(){
   if(!store.school || !await ensureRoot()) return;
   const others = store.list.filter(n => n !== store.school);
-  if(!confirm("Le style de « " + store.school + " » devient le style commun.\nLes nouvelles écoles le prendront automatiquement.")) return;
+  if(!confirm("Le style de « " + store.school + " » devient le style commun.\nLes nouvelles structures le prendront automatiquement.")) return;
   await saveCurrent();
   const sty = currentStyle();
   try{ await writeFile(await store.root.getFileHandle(STYLE_FILE, {create:true}), JSON.stringify(sty)); }
@@ -2076,7 +2076,7 @@ async function setCommonStyle(){
   store.style = sty;
   renderSchools();
   setStatus("Style commun enregistré (celui de « " + store.school + " »).");
-  if(others.length && confirm("L'appliquer aussi maintenant aux " + others.length + " autres écoles ?\n\nSeuls le style et les couleurs des pôles changent : les personnes, les noms d'école et les cases déplacées sont gardés."))
+  if(others.length && confirm("L'appliquer aussi maintenant aux " + others.length + " autres structures ?\n\nSeuls le style et les couleurs des pôles changent : les personnes, les noms de structure et les cases déplacées sont gardés."))
     await applyToOthers(others);
 }
 async function applyToOthers(names){
@@ -2092,16 +2092,16 @@ async function applyToOthers(names){
       done++;
     }catch(e){ lost(e); bad.push(n); }
   }
-  alert("Style commun appliqué à " + done + " école" + (done > 1 ? "s" : "") + "." + (bad.length ? "\nNon modifiées (fichier illisible) : " + bad.join(", ") : ""));
+  alert("Style commun appliqué à " + done + " structure" + (done > 1 ? "s" : "") + "." + (bad.length ? "\nNon modifiées (fichier illisible) : " + bad.join(", ") : ""));
 }
 function useCommonStyle(){
-  if(!store.style || !confirm("Remplacer le style de cette école par le style commun ? (Tu pourras annuler avec Ctrl+Z.)")) return;
+  if(!store.style || !confirm("Remplacer le style de cette structure par le style commun ? (Tu pourras annuler avec Ctrl+Z.)")) return;
   const res = withStyle({state, photos}, store.style);
   state = res.state; photos = {...photos, ...res.photos};
   syncControls(); buildEditor(); render(false); snapshot(); touched();
 }
 
-/* Panneau « Écoles » et écran d'accueil */
+/* Panneau « Structures » et écran d'accueil */
 const btn = (t, fn, cls, off) => el("button",{type:"button",className:cls || "small",textContent:t,onclick:fn,disabled:!!off});
 function showHome(focusNew){
   store.home = true; renderSchools();
@@ -2112,29 +2112,29 @@ function renderSchools(){
   const root = $("#schools"), shared = $("#styleShared");
   root.replaceChildren(); shared.replaceChildren();
   if(!hasFS()){
-    root.append(el("p",{className:"hint",textContent:"Pour ranger chaque école dans son dossier, ouvre ce fichier avec Chrome ou Edge. Ici, « Enregistrer » télécharge un fichier."}));
+    root.append(el("p",{className:"hint",textContent:"Pour ranger chaque structure dans son dossier, ouvre ce fichier avec Chrome ou Edge. Ici, « Enregistrer » télécharge un fichier."}));
     return;
   }
   root.append(
-    el("p",{className:"current"}, store.school ? "École ouverte" : store.file ? "Fichier ouvert" : "Aucune école ouverte",
+    el("p",{className:"current"}, store.school ? "Structure ouverte" : store.file ? "Fichier ouvert" : "Aucune structure ouverte",
       store.school || store.file ? el("strong",{textContent:store.school || store.file.name}) : null),
-    el("div",{className:"toolbar"}, btn("Ouvrir une école…", browseSchool), btn("Nouvelle école…", () => showHome(true)),
+    el("div",{className:"toolbar"}, btn("Ouvrir une structure…", browseSchool), btn("Nouvelle structure…", () => showHome(true)),
       btn("Renommer…", renameSchool, "", !store.school || store.outside || !connected())));
   if(connected() && store.list.length > 1){
     const sel = el("select",{},
-      el("option",{value:"",textContent:"— Passer à une autre école —"}),
+      el("option",{value:"",textContent:"— Passer à une autre structure —"}),
       ...store.list.filter(n => n !== store.school).map(n => el("option",{value:n,textContent:n})));
     sel.onchange = () => { if(sel.value) openSchool(sel.value); };
-    sel.setAttribute("aria-label", "Passer à une autre école");
+    sel.setAttribute("aria-label", "Passer à une autre structure");
     root.append(el("div",{className:"row"}, sel));
   }
   if(connected() && store.loose.length) root.append(
     el("p",{className:"hint warn",textContent:store.loose.length + " fichier" + (store.loose.length > 1 ? "s" : "") + " .json en vrac dans « " + store.root.name + " »."}),
-    el("div",{className:"toolbar"}, btn("Ranger dans les dossiers d'école", tidyLoose)));
+    el("div",{className:"toolbar"}, btn("Ranger dans les dossiers de structure", tidyLoose)));
   shared.append(
-    el("p",{className:"hint",textContent:"Style commun à toutes les écoles : " + (store.style ? "celui de « " + (store.style.from || "?") + " ». Les nouvelles écoles le prennent automatiquement." : connected() ? "pas encore défini." : "il sera lu dès que le dossier des écoles sera ouvert.")}),
+    el("p",{className:"hint",textContent:"Style commun à toutes les structures : " + (store.style ? "celui de « " + (store.style.from || "?") + " ». Les nouvelles structures le prennent automatiquement." : connected() ? "pas encore défini." : "il sera lu dès que le dossier des structures sera ouvert.")}),
     el("div",{className:"toolbar"},
-      btn("Utiliser le style de cette école pour toutes", setCommonStyle, "small", !store.school),
+      btn("Utiliser le style de cette structure pour toutes", setCommonStyle, "small", !store.school),
       btn("Reprendre le style commun", useCommonStyle, "small", !store.school || !store.style)));
   if(store.root) root.append(el("p",{className:"hint"}, "Dossier : " + store.root.name + " ",
     el("a",{href:"#",textContent:"(changer)",onclick:e => { e.preventDefault(); pickRoot(); }})));
@@ -2143,29 +2143,29 @@ function renderHome(){
   const home = $("#home"), show = hasFS() && store.home;
   home.hidden = !show;
   if(!show) return;
-  const name = el("input",{type:"text",placeholder:"Nom de l'école, ex. : École maternelle …",autocomplete:"off",spellcheck:false});
-  name.setAttribute("aria-label", "Nom de la nouvelle école");
+  const name = el("input",{type:"text",placeholder:"Nom de la structure, ex. : Société Martin, Association…",autocomplete:"off",spellcheck:false});
+  name.setAttribute("aria-label", "Nom de la nouvelle structure");
   const create = () => newSchool(false, name.value);
   name.onkeydown = e => { if(e.key === "Enter") create(); };
   const card = el("div",{className:"home-card"},
-    el("h2",{textContent:"Organigrammes des écoles"}),
-    el("h3",{textContent:"Retravailler une école"}),
-    btn("Ouvrir une école…", browseSchool, "primary"),
-    el("p",{className:"hint",textContent:"Dans la fenêtre, va dans le dossier « Organigrammes » (là où il est rangé) et clique une fois sur le dossier de l'école, puis sur « Sélectionner le dossier » : son organigramme s'ouvre. La première fois, choisis plutôt le dossier « Organigrammes » lui-même : la liste de toutes les écoles s'affiche ici."}));
+    el("h2",{textContent:"Organigrammes"}),
+    el("h3",{textContent:"Retravailler une structure"}),
+    btn("Ouvrir une structure…", browseSchool, "primary"),
+    el("p",{className:"hint",textContent:"Dans la fenêtre, va dans le dossier « Organigrammes » (là où il est rangé) et clique une fois sur le dossier de la structure, puis sur « Sélectionner le dossier » : son organigramme s'ouvre. La première fois, choisis plutôt le dossier « Organigrammes » lui-même : la liste de toutes les structures s'affiche ici."}));
   if(connected() && store.list.length)
     card.append(el("p",{className:"hint",textContent:"Ou directement :"}), el("div",{className:"school-list"}, ...store.list.map(n => btn(n, () => openSchool(n), "school-btn"))));
   else if(store.root && !store.perm)
-    card.append(el("div",{className:"toolbar"}, btn("Afficher la liste des écoles", async () => { await ensureRoot(); renderSchools(); })));
-  card.append(el("h3",{textContent:"Nouvelle école"}),
+    card.append(el("div",{className:"toolbar"}, btn("Afficher la liste des structures", async () => { await ensureRoot(); renderSchools(); })));
+  card.append(el("h3",{textContent:"Nouvelle structure"}),
     el("div",{className:"row"}, name, btn("Créer", create)),
     el("p",{className:"hint",textContent:store.root
-      ? "Le dossier « " + store.root.name + " › nom de l'école » est créé automatiquement." + (store.style ? " Elle prend le style commun." : "")
-      : "Le dossier de l'école est créé dans le dossier « Organigrammes ». La première fois seulement, une fenêtre demande où il se trouve : clique une fois sur « Organigrammes », puis sur « Sélectionner le dossier »."}));
+      ? "Le dossier « " + store.root.name + " › nom de la structure » est créé automatiquement." + (store.style ? " Elle prend le style commun." : "")
+      : "Le dossier de la structure est créé dans le dossier « Organigrammes ». La première fois seulement, une fenêtre demande où il se trouve : clique une fois sur « Organigrammes », puis sur « Sélectionner le dossier »."}));
   if(connected() && store.loose.length) card.append(el("div",{className:"notice"},
-    el("p",{textContent:store.loose.length + " fichier" + (store.loose.length > 1 ? "s ne sont rangés" : " n'est rangé") + " dans aucun dossier d'école : " + store.loose.join(", ")}),
-    el("div",{className:"toolbar"}, btn("Ranger dans les dossiers d'école", tidyLoose))));
+    el("p",{textContent:store.loose.length + " fichier" + (store.loose.length > 1 ? "s ne sont rangés" : " n'est rangé") + " dans aucun dossier de structure : " + store.loose.join(", ")}),
+    el("div",{className:"toolbar"}, btn("Ranger dans les dossiers de structure", tidyLoose))));
   if(store.school || store.file) card.append(el("div",{className:"toolbar"}, btn("Fermer", () => { store.home = false; renderSchools(); })));
-  else card.append(el("p",{className:"hint"}, el("a",{href:"#",textContent:"Continuer sans ouvrir d'école",onclick:e => { e.preventDefault(); store.home = false; renderSchools(); }})));
+  else card.append(el("p",{className:"hint"}, el("a",{href:"#",textContent:"Continuer sans ouvrir de structure",onclick:e => { e.preventDefault(); store.home = false; renderSchools(); }})));
   home.replaceChildren(card);
 }
 async function initSchools(){
@@ -2182,7 +2182,7 @@ async function initSchools(){
 function exportCopy(){
   snapshot();
   const url = URL.createObjectURL(new Blob([payload()], {type:"application/json"}));
-  el("a",{href:url,download:"organigramme-" + (folderName(state.schoolName) || "ecole") + ".json"}).click();
+  el("a",{href:url,download:"organigramme-" + (folderName(state.schoolName) || "structure") + ".json"}).click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 async function saveButton(){
@@ -2196,7 +2196,7 @@ async function saveButton(){
   if(connected()) return newSchool(true);
   if(typeof window.showSaveFilePicker === "function"){
     let h;
-    try{ h = await window.showSaveFilePicker({id:"organigramme-fichier", startIn:"downloads", suggestedName:"organigramme-" + (folderName(state.schoolName) || "ecole") + ".json", types:JSON_TYPES}); }catch(e){ picked("enregistrement", e); return; }
+    try{ h = await window.showSaveFilePicker({id:"organigramme-fichier", startIn:"downloads", suggestedName:"organigramme-" + (folderName(state.schoolName) || "structure") + ".json", types:JSON_TYPES}); }catch(e){ picked("enregistrement", e); return; }
     store.file = h;
     return saveCurrent();
   }
@@ -2223,7 +2223,7 @@ async function openButton(){
   let p;
   try{ p = await readLoose(h); }catch(e){ alert("Ce fichier n'est pas une sauvegarde valide."); return; }
   if(!p) return;
-  if(!confirm("Ranger cet organigramme dans le dossier d'école « " + p.name + " » et l'ouvrir ?\n(Le fichier choisi n'est pas modifié. Si l'école a déjà un organigramme, le plus récent est gardé.)")) return;
+  if(!confirm("Ranger cet organigramme dans le dossier de structure « " + p.name + " » et l'ouvrir ?\n(Le fichier choisi n'est pas modifié. Si la structure a déjà un organigramme, le plus récent est gardé.)")) return;
   if(store.school || store.file) await saveCurrent(); else if(!leaveFree()) return;
   let dir;
   try{ dir = await placeInSchool(p.name, payload(p.res.state, p.res.photos), p.mtime); }catch(e){ lost(e); alert("Impossible de ranger ce fichier."); return; }
@@ -2250,7 +2250,7 @@ $("#addPoleType").onchange = e => {
   const t = POLE_TYPES[Number(e.target.value)]; e.target.value = "";
   if(!t) return;
   const po = t.make();
-  // Même couleur que dans le style commun (« gardienne » et « gardiennes » comptent pour le même pôle).
+  // Même couleur que dans le style commun (« technicien » et « techniciens » comptent pour le même pôle).
   const cols = store.style && store.style.poleColors || {}, key = t.name.toLowerCase();
   const c = cols[key] || cols[key.replace(/s$/,"")] || cols[key + "s"];
   if(typeof c === "string" && /^#[0-9a-f]{6}$/i.test(c)) po.color = c;
@@ -2259,7 +2259,7 @@ $("#addPoleType").onchange = e => {
 };
 $("#undo").onclick = undo;
 $("#redo").onclick = redo;
-/* Le PDF proposé porte le nom de l'école et de la présentation, ex. « École X - Colonnes ».
+/* Le PDF proposé porte le nom de la structure et de la présentation, ex. « Structure X - Colonnes ».
    Chrome reprend le titre de la page comme nom de fichier ; on le remet ensuite. */
 const LAYOUT_NAMES = {round:"En rond", columns:"Colonnes", photos:"Trombinoscope", planning:"Planning des horaires"};
 const BASE_TITLE = document.title;
@@ -2306,7 +2306,7 @@ $("#load").onchange = e => {
   }).catch(() => alert("Ce fichier n'est pas une sauvegarde valide."));
 };
 $("#reset").onclick = () => {
-  if(!confirm("Effacer tous les noms et réglages" + (store.school ? " de l'école « " + store.school + " »" : "") + " ? (Tu pourras annuler avec Ctrl+Z.)")) return;
+  if(!confirm("Effacer tous les noms et réglages" + (store.school ? " de la structure « " + store.school + " »" : "") + " ? (Tu pourras annuler avec Ctrl+Z.)")) return;
   state = defaults();
   if(store.school) state.schoolName = store.school;
   syncControls(); buildEditor(); render(false); snapshot(); touched();
